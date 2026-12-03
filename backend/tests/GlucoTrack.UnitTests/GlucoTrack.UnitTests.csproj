@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- CA1707: underscores are conventional in test method names. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <ProjectReference Include="..\..\src\GlucoTrack.Domain\GlucoTrack.Domain.csproj" />
+    <ProjectReference Include="..\..\src\GlucoTrack.Application\GlucoTrack.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Shared conversion vectors: the same file is used by the TypeScript test suite so that every client agrees. -->
+    <None Include="..\..\..\packages\validation\fixtures\glucose-conversion.json" Link="Fixtures\glucose-conversion.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

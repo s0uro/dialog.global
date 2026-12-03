@@ -1,0 +1,7 @@
+{
+  "required": "This field is required.",
+  "number": "Enter a valid number.",
+  "glucose": {
+    "outOfRange": "Enter a value between {{min}} and {{max}} {{unit}}."
+  }
+}

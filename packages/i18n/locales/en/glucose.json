@@ -1,0 +1,16 @@
+{
+  "units": {
+    "mgPerDl": "mg/dL",
+    "mmolPerL": "mmol/L"
+  },
+  "unitNames": {
+    "mgPerDl": "Milligrams per decilitre",
+    "mmolPerL": "Millimoles per litre"
+  },
+  "sources": {
+    "manual": "Entered manually",
+    "imported": "Imported",
+    "cgm": "Continuous glucose monitor"
+  },
+  "value": "{{value}} {{unit}}"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@glucotrack/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clinical design tokens shared by the GlucoTrack web and mobile apps.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./css/tokens.css"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-css.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

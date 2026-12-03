@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "GlucoTrack",
+    "slug": "glucotrack",
+    "scheme": "glucotrack",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F7FA",
+    "primaryColor": "#16324F",
+    "ios": {
+      "bundleIdentifier": "app.glucotrack.mobile",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.glucotrack.mobile",
+      "allowBackup": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router", "expo-localization", "expo-sqlite"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

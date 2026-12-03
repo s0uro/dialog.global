@@ -1,0 +1,26 @@
+{
+  "name": "glucotrack",
+  "private": true,
+  "description": "GlucoTrack — a free, bilingual diabetes self-management platform (monorepo).",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @glucotrack/web dev",
+    "dev:mobile": "pnpm --filter @glucotrack/mobile start",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "tokens:generate": "pnpm --filter @glucotrack/design-tokens generate"
+  },
+  "devDependencies": {
+    "prettier": "catalog:",
+    "typescript": "catalog:"
+  }
+}

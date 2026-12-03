@@ -1,0 +1,122 @@
+{
+  "description": "Shared glucose conversion test vectors. Used by the .NET unit tests and the TypeScript validation package so all clients produce identical results. Factor: 1 mmol/L = 18.0156 mg/dL (molar mass of glucose 180.156 g/mol). Display rounding: mg/dL 0 decimals, mmol/L 1 decimal, midpoint away from zero. Plausible range: 10-1000 mg/dL.",
+  "factorMgPerDlPerMmolPerL": 18.0156,
+  "valid": [
+    {
+      "value": 100.0,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 100.0,
+      "displayMmolPerL": 5.6
+    },
+    {
+      "value": 70.0,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 70.0,
+      "displayMmolPerL": 3.9
+    },
+    {
+      "value": 180.0,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 180.0,
+      "displayMmolPerL": 10.0
+    },
+    {
+      "value": 54.0,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 54.0,
+      "displayMmolPerL": 3.0
+    },
+    {
+      "value": 250.0,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 250.0,
+      "displayMmolPerL": 13.9
+    },
+    {
+      "value": 10.0,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 10.0,
+      "displayMmolPerL": 0.6
+    },
+    {
+      "value": 1000.0,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 1000.0,
+      "displayMmolPerL": 55.5
+    },
+    {
+      "value": 126.5,
+      "unit": "mgPerDl",
+      "displayMgPerDl": 127.0,
+      "displayMmolPerL": 7.0
+    },
+    {
+      "value": 5.5,
+      "unit": "mmolPerL",
+      "displayMgPerDl": 99.0,
+      "displayMmolPerL": 5.5
+    },
+    {
+      "value": 3.9,
+      "unit": "mmolPerL",
+      "displayMgPerDl": 70.0,
+      "displayMmolPerL": 3.9
+    },
+    {
+      "value": 10.0,
+      "unit": "mmolPerL",
+      "displayMgPerDl": 180.0,
+      "displayMmolPerL": 10.0
+    },
+    {
+      "value": 13.9,
+      "unit": "mmolPerL",
+      "displayMgPerDl": 250.0,
+      "displayMmolPerL": 13.9
+    },
+    {
+      "value": 0.6,
+      "unit": "mmolPerL",
+      "displayMgPerDl": 11.0,
+      "displayMmolPerL": 0.6
+    },
+    {
+      "value": 55.5,
+      "unit": "mmolPerL",
+      "displayMgPerDl": 1000.0,
+      "displayMmolPerL": 55.5
+    },
+    {
+      "value": 7.25,
+      "unit": "mmolPerL",
+      "displayMgPerDl": 131.0,
+      "displayMmolPerL": 7.3
+    }
+  ],
+  "outOfRange": [
+    {
+      "value": 9.99,
+      "unit": "mgPerDl"
+    },
+    {
+      "value": 1000.01,
+      "unit": "mgPerDl"
+    },
+    {
+      "value": 0,
+      "unit": "mgPerDl"
+    },
+    {
+      "value": -5,
+      "unit": "mgPerDl"
+    },
+    {
+      "value": 0.5,
+      "unit": "mmolPerL"
+    },
+    {
+      "value": 55.6,
+      "unit": "mmolPerL"
+    }
+  ]
+}

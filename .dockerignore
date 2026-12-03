@@ -1,0 +1,13 @@
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/coverage
+**/.expo
+**/TestResults
+.git
+.env
+.env.*
+!.env.example
+apps/mobile
+docs

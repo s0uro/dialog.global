@@ -1,0 +1,23 @@
+{
+  "name": "@glucotrack/validation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Validation schemas and measurement logic shared by GlucoTrack clients.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@glucotrack/shared-types": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "home": "Home",
+  "glucose": "Glucose",
+  "add": "Add",
+  "nutrition": "Nutrition",
+  "profile": "Profile",
+  "mainNavigation": "Main navigation",
+  "comingSoon": {
+    "title": "Not available yet",
+    "body": "This section is part of an upcoming release. Nothing is recorded or shown here until it is ready."
+  }
+}

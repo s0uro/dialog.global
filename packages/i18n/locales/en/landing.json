@@ -1,0 +1,39 @@
+{
+  "heroTitle": "Your diabetes information, in one clear place",
+  "heroBody": "GlucoTrack is a free platform for people living with type 1, type 2, gestational and other types of diabetes to record and understand glucose readings, meals, medication, insulin and activity — on the web and on mobile.",
+  "developmentNotice": {
+    "title": "In early development",
+    "body": "GlucoTrack is not yet available for personal use. The list below shows what we are building and what is ready today."
+  },
+  "principlesTitle": "Our commitments",
+  "principles": {
+    "free": {
+      "title": "Free for everyone",
+      "body": "No subscriptions and no paid essential features. Exporting your data is always free."
+    },
+    "privacy": {
+      "title": "Your data stays yours",
+      "body": "We never sell health data or use it for advertising. You decide what to share and with whom."
+    },
+    "safety": {
+      "title": "Safety first",
+      "body": "GlucoTrack records and explains your data. It never calculates insulin doses or recommends treatment changes."
+    }
+  },
+  "modulesTitle": "What we are building",
+  "status": {
+    "available": "Available",
+    "inDevelopment": "In development",
+    "planned": "Planned"
+  },
+  "modules": {
+    "glucose": "Glucose logging in mg/dL or mmol/L, with history and personal targets",
+    "analytics": "Statistics such as average glucose and time in range",
+    "nutrition": "Meals, carbohydrates and a food database",
+    "insulin": "Insulin and medication records with reminders",
+    "activity": "Activity and weight history",
+    "reports": "PDF and CSV reports you can share with your healthcare team",
+    "assistant": "An AI assistant that explains your recorded data",
+    "devices": "Connections to compatible glucose monitors and health apps"
+  }
+}
