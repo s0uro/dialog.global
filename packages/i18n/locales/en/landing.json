@@ -35,5 +35,46 @@
     "reports": "PDF and CSV reports you can share with your healthcare team",
     "assistant": "An AI assistant that explains your recorded data",
     "devices": "Connections to compatible glucose monitors and health apps"
+  },
+  "hero": {
+    "badge": "Free · Private · Bilingual",
+    "ctaPrimary": "See what we're building",
+    "ctaSecondary": "Our commitments"
+  },
+  "preview": {
+    "label": "Example",
+    "caption": "Illustration with example values — not real data.",
+    "title": "Today",
+    "latest": "Latest reading",
+    "inRange": "In range",
+    "target": "Target range 70–180 mg/dL",
+    "timeInRange": "Time in range",
+    "average": "Average",
+    "readings": "Readings"
+  },
+  "trust": {
+    "free": "Free, with no subscriptions",
+    "noAds": "No ads, no data sales",
+    "bilingual": "English and Greek",
+    "platforms": "Web and mobile"
+  },
+  "how": {
+    "title": "How GlucoTrack will work",
+    "subtitle": "Three simple steps, designed around your daily routine.",
+    "record": {
+      "title": "Record",
+      "body": "Log glucose, meals, insulin, medication and activity in seconds — in mg/dL or mmol/L."
+    },
+    "understand": {
+      "title": "Understand",
+      "body": "See clear statistics such as average glucose and time in range, based only on what you recorded."
+    },
+    "share": {
+      "title": "Share, if you choose",
+      "body": "Create reports for your healthcare team and give time-limited access you can revoke at any time."
+    }
+  },
+  "footer": {
+    "rights": "© {{year}} GlucoTrack. All rights reserved."
   }
 }

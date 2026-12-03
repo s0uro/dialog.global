@@ -30,3 +30,20 @@
 @utility numeric {
   font-variant-numeric: tabular-nums;
 }
+
+@layer base {
+  /* Tailwind v4 resets the pointer cursor on buttons; restore it for every clickable control. */
+  button:not(:disabled),
+  [role='button'],
+  select,
+  summary,
+  a[href] {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}

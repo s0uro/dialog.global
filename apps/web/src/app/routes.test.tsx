@@ -25,6 +25,16 @@ describe('application routes', () => {
     ).toBeInTheDocument();
   });
 
+  it('labels the app illustration as example data, never as real readings', () => {
+    vi.spyOn(api.system, 'getInfo').mockRejectedValue(new NetworkError('offline'));
+    renderRoute('/');
+
+    expect(screen.getByText('Example')).toBeInTheDocument();
+    expect(
+      screen.getByText('Illustration with example values — not real data.'),
+    ).toBeInTheDocument();
+  });
+
   it('switches language to Greek, updates <html lang> and remembers the choice', async () => {
     vi.spyOn(api.system, 'getInfo').mockRejectedValue(new NetworkError('offline'));
     renderRoute('/');
