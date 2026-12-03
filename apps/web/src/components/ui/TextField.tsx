@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../../lib/cn.ts';
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
@@ -8,10 +8,12 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   error?: string | undefined;
   /** Optional unit shown after the input (e.g. mg/dL). */
   suffix?: string;
+  /** Optional control rendered inside the field's row, after the input (e.g. show password). */
+  endAdornment?: ReactNode;
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, error, suffix, className, required, ...rest },
+  { label, hint, error, suffix, endAdornment, className, required, ...rest },
   ref,
 ) {
   const id = useId();
@@ -44,6 +46,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
           {...rest}
         />
         {suffix && <span className="text-text-muted">{suffix}</span>}
+        {endAdornment}
       </div>
       {error && (
         <p id={errorId} className="flex items-center gap-1 text-sm font-medium text-critical-text">

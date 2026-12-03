@@ -1,4 +1,14 @@
-import type { ProblemDetails, SystemInfo } from '@glucotrack/shared-types';
+import type {
+  AccessTokenResponse,
+  AuthenticatorSetup,
+  CurrentUser,
+  LoginInput,
+  MfaStatus,
+  ProblemDetails,
+  RecoveryCodes,
+  RegisterInput,
+  SystemInfo,
+} from '@glucotrack/shared-types';
 import { ApiError, NetworkError } from './errors.ts';
 
 export interface ApiClientOptions {
@@ -24,7 +34,8 @@ export interface RequestOptions {
 const API_PREFIX = '/api/v1';
 
 export function createApiClient(options: ApiClientOptions) {
-  const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
+  // Looked up per request so the global can be replaced (tests, polyfills) after creation.
+  const fetchImpl: typeof fetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const timeoutMs = options.timeoutMs ?? 15_000;
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
 
@@ -70,16 +81,62 @@ export function createApiClient(options: ApiClientOptions) {
     if (!response.ok) {
       throw new ApiError(response.status, await readProblem(response));
     }
-    if (response.status === 204) {
-      return undefined as T;
-    }
-    return (await response.json()) as T;
+    // 202/204, and cookie sign-in (200 with an empty body), carry no JSON.
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
   }
 
   return {
     request,
     system: {
       getInfo: (signal?: AbortSignal) => request<SystemInfo>('/system/info', { signal }),
+    },
+    auth: {
+      register: (input: RegisterInput) =>
+        request<void>('/auth/register', { method: 'POST', body: input }),
+      confirmEmail: (userId: string, code: string) =>
+        request<void>('/auth/confirm-email', { method: 'POST', body: { userId, code } }),
+      resendConfirmation: (email: string) =>
+        request<void>('/auth/resend-confirmation', { method: 'POST', body: { email } }),
+      /** Web: sets an HttpOnly session cookie. */
+      loginWithCookie: (input: LoginInput) =>
+        request<void>('/auth/login?useCookies=true', { method: 'POST', body: input }),
+      /** Mobile: returns an access/refresh token pair. */
+      loginWithToken: (input: LoginInput) =>
+        request<AccessTokenResponse>('/auth/login', { method: 'POST', body: input }),
+      refresh: (refreshToken: string) =>
+        request<AccessTokenResponse>('/auth/refresh', { method: 'POST', body: { refreshToken } }),
+      logout: () => request<void>('/auth/logout', { method: 'POST' }),
+      logoutEverywhere: () => request<void>('/auth/logout-everywhere', { method: 'POST' }),
+      forgotPassword: (email: string) =>
+        request<void>('/auth/forgot-password', { method: 'POST', body: { email } }),
+      resetPassword: (email: string, code: string, newPassword: string) =>
+        request<void>('/auth/reset-password', {
+          method: 'POST',
+          body: { email, code, newPassword },
+        }),
+    },
+    account: {
+      me: (signal?: AbortSignal) => request<CurrentUser>('/users/me', { signal }),
+      changePassword: (currentPassword: string, newPassword: string) =>
+        request<void>('/users/me/password', {
+          method: 'PUT',
+          body: { currentPassword, newPassword },
+        }),
+      delete: (password: string) =>
+        request<void>('/users/me', { method: 'DELETE', body: { password } }),
+      mfaStatus: (signal?: AbortSignal) => request<MfaStatus>('/users/me/mfa', { signal }),
+      setupAuthenticator: () =>
+        request<AuthenticatorSetup>('/users/me/mfa/authenticator', { method: 'POST' }),
+      enableMfa: (code: string) =>
+        request<RecoveryCodes>('/users/me/mfa/enable', { method: 'POST', body: { code } }),
+      disableMfa: (password: string) =>
+        request<void>('/users/me/mfa/disable', { method: 'POST', body: { password } }),
+      regenerateRecoveryCodes: (password: string) =>
+        request<RecoveryCodes>('/users/me/mfa/recovery-codes', {
+          method: 'POST',
+          body: { password },
+        }),
     },
   };
 }

@@ -34,7 +34,7 @@ AI assistant ⬜ · Food scanner ⬜ · CGM integrations ⬜ · Doctor sharing �
 ## Development sequence
 
 1. ✅ Inspect repository · 2. ✅ Initialize structure · 3. ✅ Architecture docs · 4. ✅ Database & Docker ·
-2. 🟡 Authentication (backend ✅, web UI ⬜) · 6. ⬜ Profiles · 7. ⬜ Glucose · 8. ⬜ Dashboard & analytics · 9. ⬜ Nutrition & medication ·
+2. ✅ Authentication (backend + web; mobile sign-in in step 11) · 6. ⬜ Profiles · 7. ⬜ Glucose · 8. ⬜ Dashboard & analytics · 9. ⬜ Nutrition & medication ·
 3. ⬜ AI · 11. ⬜ Mobile features · 12. ⬜ Integrations · 13. ⬜ Hardening, testing, deployment
 
 GitHub issues with labels (`frontend`, `backend`, `database`, `mobile`, `AI`, `security`, `testing`,

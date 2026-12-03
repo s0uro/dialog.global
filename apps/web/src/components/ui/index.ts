@@ -6,3 +6,5 @@ export * from './EmptyState.tsx';
 export * from './SelectField.tsx';
 export * from './Spinner.tsx';
 export * from './TextField.tsx';
+export * from './Checkbox.tsx';
+export * from './PasswordField.tsx';

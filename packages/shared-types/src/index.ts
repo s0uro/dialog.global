@@ -40,3 +40,69 @@ export interface SystemInfo {
   serverTimeUtc: string;
   supportedLanguages: string[];
 }
+
+/** GET /api/v1/users/me */
+export interface CurrentUser {
+  id: string;
+  email: string;
+  emailConfirmed: boolean;
+  displayName?: string | null;
+  preferredLanguage: SupportedLanguage;
+  twoFactorEnabled: boolean;
+  createdAtUtc: string;
+}
+
+/** Token pair returned by POST /api/v1/auth/login (without cookies) and /auth/refresh. */
+export interface AccessTokenResponse {
+  tokenType: string;
+  accessToken: string;
+  expiresIn: number;
+  refreshToken: string;
+}
+
+export interface MfaStatus {
+  enabled: boolean;
+  hasAuthenticator: boolean;
+  recoveryCodesLeft: number;
+}
+
+export interface AuthenticatorSetup {
+  /** Shared secret, grouped in blocks of four for manual entry. */
+  sharedKey: string;
+  /** otpauth:// URI to render as a QR code. */
+  authenticatorUri: string;
+}
+
+export interface RecoveryCodes {
+  recoveryCodes: string[];
+}
+
+export interface RegisterInput {
+  email: string;
+  password: string;
+  displayName?: string;
+  preferredLanguage: SupportedLanguage;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+  rememberMe?: boolean;
+  twoFactorCode?: string;
+  recoveryCode?: string;
+}
+
+/** Stable `code` values of authentication problem responses (also translation keys). */
+export const AUTH_PROBLEM_CODES = [
+  'auth.invalid_credentials',
+  'auth.two_factor_required',
+  'auth.invalid_two_factor_code',
+  'auth.locked_out',
+  'auth.email_not_confirmed',
+  'auth.invalid_token',
+  'auth.invalid_refresh_token',
+  'auth.invalid_password',
+  'auth.mfa_already_enabled',
+  'auth.mfa_not_enabled',
+] as const;
+export type AuthProblemCode = (typeof AUTH_PROBLEM_CODES)[number];

@@ -12,8 +12,20 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Bilingual (en/el) account emails over SMTP; Mailpit in Docker Compose for local development.
 - First EF Core migration (`InitialIdentity`) and a one-shot `migrate` service using the schema-owner role.
 - 16 auth integration tests against real PostgreSQL (incl. MFA with a real TOTP, lockout, enumeration resistance).
+- Web authentication UI (en/el): sign in (with authenticator or recovery code), registration with
+  medical-disclaimer acknowledgement, email confirmation, forgot/reset password, protected `/app`
+  area, settings (account details, two-step verification with a locally generated QR code and
+  recovery codes, change password, sign out everywhere, delete account). Screenshots in
+  `docs/screenshots/auth/`.
+- 19 web tests for the auth flows (incl. axe scans of sign-in, registration and settings in both
+  languages); a browser run against the Docker stack covered register → email → confirm → MFA →
+  delete end to end.
 
 ### Changed
+
+- The public header shows "Sign in" / "Create account" (or "Open GlucoTrack" when signed in);
+  on phones only "Sign in", so the header never overflows at 375 px.
+- The API client looks up `fetch` per request and treats empty 200/202 bodies as no content.
 
 - All controller endpoints now require authentication unless marked `[AllowAnonymous]`.
 - Global rate limit partitions by user when signed in.

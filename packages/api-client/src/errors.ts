@@ -23,6 +23,16 @@ export class ApiError extends Error {
   get isRateLimited(): boolean {
     return this.status === 429;
   }
+
+  /** The problem's machine-readable `code` (e.g. `auth.invalid_credentials`), if any. */
+  get code(): string | undefined {
+    return this.problem?.code;
+  }
+
+  /** Field errors keyed by camelCase field name. */
+  get fieldErrors(): Record<string, string[]> {
+    return this.problem?.errors ?? {};
+  }
 }
 
 /** The API could not be reached (offline, DNS, CORS, timeout). */

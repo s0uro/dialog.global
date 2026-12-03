@@ -94,3 +94,66 @@ describe('createApiClient', () => {
     await expect(client.request('system/info')).rejects.toThrow();
   });
 });
+
+describe('auth endpoints', () => {
+  it('cookie sign-in posts credentials with cookies included and accepts an empty body', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('', { status: 200 }));
+    const client = createApiClient({ baseUrl: '', fetch });
+
+    await expect(
+      client.auth.loginWithCookie({ email: 'a@b.test', password: 'pw' }),
+    ).resolves.toBeUndefined();
+
+    const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/login?useCookies=true');
+    expect(init.method).toBe('POST');
+    expect(init.credentials).toBe('include');
+    expect(JSON.parse(init.body as string)).toEqual({ email: 'a@b.test', password: 'pw' });
+  });
+
+  it('accepts 202 Accepted without a body', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 202 }));
+    const client = createApiClient({ baseUrl: '', fetch });
+    await expect(client.auth.forgotPassword('a@b.test')).resolves.toBeUndefined();
+  });
+
+  it('exposes the problem code and field errors', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse(
+          401,
+          { status: 401, code: 'auth.two_factor_required' },
+          'application/problem+json',
+        ),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          400,
+          { status: 400, errors: { password: ['Too short'] } },
+          'application/problem+json',
+        ),
+      );
+    const client = createApiClient({ baseUrl: '', fetch });
+
+    const login = await client.auth.loginWithCookie({ email: 'a', password: 'b' }).catch((e) => e);
+    expect(login).toBeInstanceOf(ApiError);
+    expect((login as ApiError).code).toBe('auth.two_factor_required');
+
+    const register = await client.auth
+      .register({ email: 'a', password: 'b', preferredLanguage: 'en' })
+      .catch((e) => e);
+    expect((register as ApiError).isValidation).toBe(true);
+    expect((register as ApiError).fieldErrors.password).toEqual(['Too short']);
+  });
+
+  it('deletes the account with the password in the body', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    const client = createApiClient({ baseUrl: '', fetch });
+    await client.account.delete('secret');
+    const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/api/v1/users/me');
+    expect(init.method).toBe('DELETE');
+    expect(JSON.parse(init.body as string)).toEqual({ password: 'secret' });
+  });
+});

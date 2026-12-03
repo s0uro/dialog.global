@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
+import { flushSync } from 'react-dom';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { Providers } from '../app/Providers.tsx';
 import { createQueryClient } from '../app/queryClient.ts';
@@ -32,7 +33,7 @@ export function renderRoute(path: string, { language = 'en' } = {}) {
     router,
     ...render(
       <Providers queryClient={testQueryClient()} i18n={i18n}>
-        <RouterProvider router={router} />
+        <RouterProvider router={router} flushSync={(fn) => void flushSync(fn)} />
       </Providers>,
     ),
   };

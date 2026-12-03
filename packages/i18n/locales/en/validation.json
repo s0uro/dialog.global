@@ -3,5 +3,15 @@
   "number": "Enter a valid number.",
   "glucose": {
     "outOfRange": "Enter a value between {{min}} and {{max}} {{unit}}."
+  },
+  "email": "Enter a valid email address.",
+  "tooLong": "This is too long.",
+  "acceptDisclaimer": "Please confirm that you have read this.",
+  "totp": "Enter the 6-digit code from your authenticator app.",
+  "password": {
+    "tooShort": "Use at least 10 characters. A short phrase is easy to remember.",
+    "tooLong": "Use at most 128 characters.",
+    "tooSimple": "Use at least 4 different characters.",
+    "mismatch": "The passwords do not match."
   }
 }
