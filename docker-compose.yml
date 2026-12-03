@@ -2,6 +2,7 @@
 #   cp .env.example .env   # then set strong passwords (or run scripts/dev-setup.sh)
 #   docker compose up --build
 # Web app: http://localhost:8080   (the API is reached through it at /api/v1)
+# Dev mailbox (account emails): http://localhost:8025
 name: glucotrack
 
 services:
@@ -26,19 +27,61 @@ services:
       timeout: 5s
       retries: 10
 
+  # Applies database migrations with the schema-owner role, then exits.
+  migrate:
+    image: glucotrack-api
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    command: ['migrate']
+    restart: 'no'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__GlucoTrack: Host=postgres;Port=5432;Database=glucotrack;Username=glucotrack_owner;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  # Local SMTP server that catches every email (no real delivery). Replace with a real SMTP
+  # provider in production via the Email__Smtp__* settings.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+      # SMTP, so an API started with `dotnet run` (Development) can deliver here too.
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+
   api:
+    image: glucotrack-api
     build:
       context: .
       dockerfile: infrastructure/docker/api.Dockerfile
     restart: unless-stopped
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
-      ConnectionStrings__GlucoTrack: Host=postgres;Port=5432;Database=glucotrack;Username=glucotrack_app;Password=${APP_DB_PASSWORD}
+      ConnectionStrings__GlucoTrack: Host=postgres;Port=5432;Database=glucotrack;Username=glucotrack_app;Password=${APP_DB_PASSWORD};GSS Encryption Mode=Disable
       ReverseProxy__TrustForwardedHeaders: 'true'
       OpenApi__Enabled: ${OPENAPI_ENABLED:-false}
+      App__PublicWebBaseUrl: ${PUBLIC_WEB_BASE_URL:-http://localhost:8080}
+      DataProtection__KeysPath: /data-protection-keys
+      Email__FromAddress: ${EMAIL_FROM_ADDRESS:-no-reply@glucotrack.local}
+      Email__Smtp__Host: ${SMTP_HOST:-mailpit}
+      Email__Smtp__Port: ${SMTP_PORT:-1025}
+      Email__Smtp__Security: ${SMTP_SECURITY:-None}
+      Email__Smtp__Username: ${SMTP_USERNAME:-}
+      Email__Smtp__Password: ${SMTP_PASSWORD:-}
+    volumes:
+      - data-protection-keys:/data-protection-keys
     read_only: true
     tmpfs:
       - /tmp
@@ -55,7 +98,7 @@ services:
         condition: service_healthy
     environment:
       DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
-      ConnectionStrings__GlucoTrack: Host=postgres;Port=5432;Database=glucotrack;Username=glucotrack_app;Password=${APP_DB_PASSWORD}
+      ConnectionStrings__GlucoTrack: Host=postgres;Port=5432;Database=glucotrack;Username=glucotrack_app;Password=${APP_DB_PASSWORD};GSS Encryption Mode=Disable
     read_only: true
     tmpfs:
       - /tmp
@@ -79,3 +122,4 @@ services:
 
 volumes:
   postgres-data:
+  data-protection-keys:

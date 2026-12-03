@@ -29,6 +29,14 @@ role cannot create or drop tables (see CHANGELOG 0.1.0).
 - Soft deletion is not used for health records: a user's delete removes the row; audit logs record that a deletion happened without retaining the health value.
 - Migrations never contain secrets or personal data.
 
+## Implemented tables (migration `InitialIdentity`)
+
+| Table                                                                             | Purpose                                                                                         |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `users`                                                                           | Identity users + `display_name`, `preferred_language`, `created_at_utc`. UUID v7 ids.           |
+| `roles`, `user_roles`, `user_claims`, `user_logins`, `user_tokens`, `role_claims` | Standard Identity tables (`user_tokens` holds the authenticator key and hashed recovery codes). |
+| `audit_logs`                                                                      | `id, action, user_id (no FK, kept after deletion), occurred_at_utc`. No health data, no IP.     |
+
 ## Planned ER model
 
 ```mermaid
@@ -83,14 +91,19 @@ Account deletion removes all user-owned rows in one transaction (FK cascades) an
 backup expiry per the retention policy in `docs/privacy/PRIVACY.md`. Audit logs keep only
 non-health metadata and are retained for a fixed, documented period.
 
-## Working with migrations (from step 5)
+## Working with migrations
 
 ```bash
-dotnet tool install --global dotnet-ef
+dotnet tool install --global dotnet-ef --version 10.0.*
+# Create a migration (no database needed):
+dotnet ef migrations add <Name> --project backend/src/GlucoTrack.Infrastructure \
+  --startup-project backend/src/GlucoTrack.Infrastructure --output-dir Persistence/Migrations
+# Apply locally with the owner role:
 export ConnectionStrings__GlucoTrack="Host=localhost;Database=glucotrack;Username=glucotrack_owner;Password=<owner password from .env>"
-dotnet ef migrations add <Name> --project backend/src/GlucoTrack.Infrastructure --startup-project backend/src/GlucoTrack.API
-dotnet ef database update     --project backend/src/GlucoTrack.Infrastructure --startup-project backend/src/GlucoTrack.API
+dotnet run --project backend/src/GlucoTrack.API -- migrate
 ```
 
-Production applies migrations with an idempotent script/bundle as a separate deployment step,
-using the owner role, never at application start-up.
+`docker compose up` runs the one-shot `migrate` service (`dotnet GlucoTrack.API.dll migrate`, owner
+role) before the API starts; the API itself runs as `glucotrack_app`, which cannot change the
+schema. Production does the same as a separate deployment step, never at application start-up.
+Integration tests apply the real migrations to a throwaway PostgreSQL container.

@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using GlucoTrack.Application.Abstractions;
+using GlucoTrack.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using GlucoTrack.IntegrationTests.Infrastructure;
 
 namespace GlucoTrack.IntegrationTests.Api;
 

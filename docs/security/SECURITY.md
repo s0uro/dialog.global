@@ -26,10 +26,29 @@ certification.
 | Self-hosted fonts, no third-party scripts, strict web CSP                                                                                            | web                                       |
 | Dependency pinning (central NuGet versions, pnpm lockfile)                                                                                           | repo                                      |
 
+## Implemented (authentication, step 5)
+
+- ASP.NET Core Identity; passwords hashed with Identity's PBKDF2 hasher. Minimum 10 characters
+  (passphrases encouraged, no composition rules, max 128), 4 unique characters.
+- Email confirmation required before sign-in; links expire after 24 h and are single-use for resets.
+- Lockout: 5 failed attempts → 15 minutes (also for wrong MFA codes).
+- TOTP MFA (authenticator app) with 10 single-use recovery codes; disabling or regenerating requires the password.
+- Web: `HttpOnly`, `Secure` (outside Development), `SameSite=Strict` session cookie; no tokens in JS storage.
+  Mobile: 15-min access tokens, 14-day refresh tokens bound to the security stamp.
+- Password change/reset, MFA changes and "sign out everywhere" rotate the security stamp,
+  invalidating other sessions (cookies re-validated every 5 min) and all refresh tokens.
+- Secure by default: every controller endpoint requires authentication unless explicitly `[AllowAnonymous]`.
+- No account enumeration: register, resend-confirmation and forgot-password answer the same for unknown emails.
+- Auth endpoints: 10 requests/min per IP; other endpoints limited per user when signed in.
+- Audit log (`audit_logs`) of security events (register, confirm, login success/failure, lockout,
+  logout, password, MFA, deletion) with user id and time only — no IP, no health data.
+- Account deletion requires the password; removes the user and Identity data in one operation.
+- Data Protection key ring persisted outside the container image (volume); never in source control.
+
 ## Planned (by phase)
 
-- **Authentication (step 5):** ASP.NET Core Identity, lockout, email verification, TOTP MFA,
-  secure cookie sessions (web) / rotating refresh tokens in secure storage (mobile), per-user rate limits, auth-specific stricter limits. See ADR-0005.
+- **Authentication follow-ups:** breached-password check (k-anonymity), email change flow, session/device list,
+  WebAuthn/passkeys, managed transactional email provider, audit-log retention job.
 - **Authorization:** policy-based, ownership enforced in every query; tests asserting user A cannot read/modify user B's data for every endpoint.
 - **Audit logging** of security-relevant events (login, MFA changes, exports, sharing, deletion) without health values.
 - **Encryption at rest:** managed-disk/volume encryption + encrypted backups; evaluate column-level encryption for free-text notes.
@@ -42,8 +61,9 @@ certification.
 
 ## Known limitations
 
-- No authentication exists yet; the API exposes only non-sensitive endpoints.
-- Rate limiting partitions by IP only; behind a proxy it requires `TrustForwardedHeaders`.
+- Rate limiting for anonymous requests partitions by IP; behind a proxy it requires `TrustForwardedHeaders`.
+- Audit log entries keep the (pseudonymous) user id after account deletion; retention period still to be set.
+- Sending email synchronously in the request: SMTP slowness delays the response (move to the Worker outbox later).
 - The web CSP allows `'unsafe-inline'` styles (needed by charting libraries); scripts are not inlined.
 
 ## Reporting a vulnerability

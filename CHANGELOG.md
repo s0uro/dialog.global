@@ -2,6 +2,25 @@
 
 All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- Authentication backend (step 5): registration with email confirmation, cookie sign-in (web) and
+  access/refresh tokens (mobile), password reset, change password, sign out everywhere, TOTP MFA
+  with recovery codes, account deletion, security audit log, stricter auth rate limit.
+- Bilingual (en/el) account emails over SMTP; Mailpit in Docker Compose for local development.
+- First EF Core migration (`InitialIdentity`) and a one-shot `migrate` service using the schema-owner role.
+- 16 auth integration tests against real PostgreSQL (incl. MFA with a real TOTP, lockout, enumeration resistance).
+
+### Changed
+
+- All controller endpoints now require authentication unless marked `[AllowAnonymous]`.
+- Global rate limit partitions by user when signed in.
+- Validation problem field keys are camelCase.
+- nginx resolves the API through Docker DNS per request (recreated API containers no longer cause 502s).
+- Container connection strings disable GSS encryption probing (no Kerberos in chiseled images).
+
 ## [0.1.0] — 2026-12-03 — Foundation
 
 ### Added

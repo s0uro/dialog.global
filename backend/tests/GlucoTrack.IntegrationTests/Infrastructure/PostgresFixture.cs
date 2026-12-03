@@ -1,3 +1,6 @@
+using GlucoTrack.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
 namespace GlucoTrack.IntegrationTests.Infrastructure;
@@ -15,7 +18,15 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     public string ConnectionString => _container.GetConnectionString();
 
-    public Task InitializeAsync() => _container.StartAsync();
+    public async Task InitializeAsync()
+    {
+        await _container.StartAsync();
+
+        // Apply the real migrations once, exactly as the `migrate` deployment step does.
+        await using var factory = new GlucoTrackApiFactory(ConnectionString);
+        await using var scope = factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<GlucoTrackDbContext>().Database.MigrateAsync();
+    }
 
     public Task DisposeAsync() => _container.DisposeAsync().AsTask();
 }

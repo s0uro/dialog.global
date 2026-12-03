@@ -16,12 +16,16 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     fi \
  && dotnet restore src/GlucoTrack.API/GlucoTrack.API.csproj
 COPY backend/src/ src/
-RUN dotnet publish src/GlucoTrack.API/GlucoTrack.API.csproj -c Release -o /app --no-restore /p:UseAppHost=false
+RUN dotnet publish src/GlucoTrack.API/GlucoTrack.API.csproj -c Release -o /app --no-restore /p:UseAppHost=false \
+ && mkdir -p /data-protection-keys
 
 # Chiseled image: no shell or package manager, runs as a non-root user on port 8080.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS runtime
 WORKDIR /app
 COPY --from=build /app ./
+# Mount point for the persistent Data Protection key ring (session cookies, tokens, email links),
+# owned by the non-root app user so a fresh named volume inherits writable permissions.
+COPY --from=build --chown=1654:1654 /data-protection-keys /data-protection-keys
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_RUNNING_IN_CONTAINER=true
 EXPOSE 8080

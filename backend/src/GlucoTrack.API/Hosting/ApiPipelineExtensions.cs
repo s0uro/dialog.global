@@ -26,7 +26,7 @@ internal static class ApiPipelineExtensions
         var openApiEnabled = app.Environment.IsDevelopment() || app.Configuration.GetValue("OpenApi:Enabled", false);
         if (openApiEnabled)
         {
-            app.MapOpenApi("/openapi/{documentName}.json").WithDocumentPerVersion();
+            app.MapOpenApi("/openapi/{documentName}.json").WithDocumentPerVersion().AllowAnonymous();
             app.UseSwaggerUI(ui =>
             {
                 ui.SwaggerEndpoint("/openapi/v1.json", "GlucoTrack API v1");
@@ -36,17 +36,19 @@ internal static class ApiPipelineExtensions
         }
 
         app.UseCors(ApiServiceCollectionExtensions.CorsPolicyName);
+        app.UseAuthentication();
         app.UseRateLimiter();
+        app.UseAuthorization();
 
         // Liveness: the process is up. Readiness: dependencies (database) are reachable.
         // Responses contain only the aggregate status so no infrastructure detail is disclosed.
-        app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+        app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
         app.MapHealthChecks("/health/ready", new HealthCheckOptions
         {
             Predicate = check => check.Tags.Contains("ready"),
-        });
+        }).AllowAnonymous();
 
-        app.MapControllers();
+        app.MapControllers().RequireAuthorization();
         return app;
     }
 }

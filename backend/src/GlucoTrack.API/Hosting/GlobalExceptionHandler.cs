@@ -21,7 +21,7 @@ internal sealed partial class GlobalExceptionHandler(
             case ValidationException validation:
                 problem = new ValidationProblemDetails(
                     validation.Errors
-                        .GroupBy(error => error.PropertyName, StringComparer.Ordinal)
+                        .GroupBy(error => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(error.PropertyName), StringComparer.Ordinal)
                         .ToDictionary(group => group.Key, group => group.Select(error => error.ErrorMessage).ToArray(), StringComparer.Ordinal))
                 {
                     Status = StatusCodes.Status400BadRequest,

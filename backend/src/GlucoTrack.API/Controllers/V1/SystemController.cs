@@ -8,6 +8,7 @@ namespace GlucoTrack.API.Controllers.V1;
 /// <summary>Non-sensitive service metadata used by clients to verify connectivity.</summary>
 [ApiController]
 [ApiVersion(1)]
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 [Route("api/v{version:apiVersion}/system")]
 [Produces("application/json")]
 public sealed class SystemController(TimeProvider timeProvider) : ControllerBase

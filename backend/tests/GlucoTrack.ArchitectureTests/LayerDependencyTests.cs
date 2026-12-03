@@ -50,14 +50,19 @@ public sealed class LayerDependencyTests
     }
 
     [Fact]
-    public void Infrastructure_and_worker_do_not_require_the_aspnetcore_framework()
+    public void Worker_does_not_require_the_aspnetcore_shared_framework()
     {
-        // The Worker runs on the plain .NET runtime image; any ASP.NET Core dependency in the
-        // layers it loads would crash it at startup.
+        // The Worker runs on the plain .NET runtime image; if anything it loads pulled in the
+        // ASP.NET Core shared framework it would crash at startup. (Identity's EF Core stores are
+        // ordinary NuGet packages and do not need the shared framework.)
         var worker = typeof(GlucoTrack.Worker.WorkerAssemblyMarker).Assembly;
+        var runtimeConfig = Path.Combine(AppContext.BaseDirectory, "GlucoTrack.Worker.runtimeconfig.json");
+        Assert.True(File.Exists(runtimeConfig), $"Missing {runtimeConfig}");
 
-        Assert.DoesNotContain(ReferencedNames(Infrastructure), name => name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal));
-        Assert.DoesNotContain(ReferencedNames(worker), name => name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal));
+        var json = File.ReadAllText(runtimeConfig);
+        Assert.Contains("Microsoft.NETCore.App", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("Microsoft.AspNetCore.App", json, StringComparison.Ordinal);
+        Assert.DoesNotContain(ReferencedNames(worker), name => name.StartsWith("Microsoft.AspNetCore.Mvc", StringComparison.Ordinal));
     }
 
     [Fact]

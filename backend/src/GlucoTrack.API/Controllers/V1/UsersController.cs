@@ -1,0 +1,248 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using Asp.Versioning;
+using GlucoTrack.API.Identity;
+using GlucoTrack.Application.Abstractions;
+using GlucoTrack.Application.Auditing;
+using GlucoTrack.Application.Identity;
+using GlucoTrack.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GlucoTrack.API.Controllers.V1;
+
+/// <summary>The signed-in user's own account: details, password, multi-factor authentication and deletion.</summary>
+[ApiVersion(1)]
+[Route("api/v{version:apiVersion}/users/me")]
+public sealed class UsersController(
+    UserManager<ApplicationUser> users,
+    SignInManager<ApplicationUser> signIn,
+    IAccountEmailComposer emails,
+    IEmailSender emailSender,
+    IAuditLogger audit,
+    UrlEncoder urlEncoder) : ApiControllerBase
+{
+    private const int RecoveryCodeCount = 10;
+
+    [HttpGet]
+    [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<CurrentUserResponse>> Get()
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(new CurrentUserResponse(
+            user.Id, user.Email ?? string.Empty, user.EmailConfirmed, user.DisplayName,
+            user.PreferredLanguage, user.TwoFactorEnabled, user.CreatedAtUtc));
+    }
+
+    /// <summary>Changes the password. Other sessions are signed out; this session stays signed in.</summary>
+    [HttpPut("password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            return result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
+                ? ProblemWithCode(StatusCodes.Status400BadRequest, "The current password is incorrect.", ProblemCodes.InvalidPassword)
+                : IdentityValidationProblem(result, nameof(ChangePasswordRequest.NewPassword));
+        }
+
+        await RefreshCookieIfUsedAsync(user);
+        await audit.WriteAsync(AuditActions.PasswordChanged, user.Id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpGet("mfa")]
+    [ProducesResponseType<MfaStatusResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<MfaStatusResponse>> GetMfa()
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(new MfaStatusResponse(
+            user.TwoFactorEnabled,
+            await users.GetAuthenticatorKeyAsync(user) is not null,
+            await users.CountRecoveryCodesAsync(user)));
+    }
+
+    /// <summary>Starts authenticator-app setup: returns a new shared key and an otpauth:// URI for a QR code.</summary>
+    [HttpPost("mfa/authenticator")]
+    [ProducesResponseType<AuthenticatorSetupResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<AuthenticatorSetupResponse>> SetupAuthenticator()
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (user.TwoFactorEnabled)
+        {
+            return ProblemWithCode(StatusCodes.Status409Conflict, "Two-factor authentication is already enabled.", ProblemCodes.MfaAlreadyEnabled);
+        }
+
+        await users.ResetAuthenticatorKeyAsync(user);
+        var key = await users.GetAuthenticatorKeyAsync(user) ?? throw new InvalidOperationException("Authenticator key was not generated.");
+        var uri = string.Format(
+            CultureInfo.InvariantCulture,
+            "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6",
+            urlEncoder.Encode("GlucoTrack"),
+            urlEncoder.Encode(user.Email ?? string.Empty),
+            key);
+        return Ok(new AuthenticatorSetupResponse(FormatKey(key), uri));
+    }
+
+    /// <summary>Verifies the first authenticator code, enables MFA and returns one-time recovery codes.</summary>
+    [HttpPost("mfa/enable")]
+    [ProducesResponseType<RecoveryCodesResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<RecoveryCodesResponse>> EnableMfa(EnableMfaRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (user.TwoFactorEnabled)
+        {
+            return ProblemWithCode(StatusCodes.Status409Conflict, "Two-factor authentication is already enabled.", ProblemCodes.MfaAlreadyEnabled);
+        }
+
+        var code = request.Code.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
+        var valid = await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, code);
+        if (!valid)
+        {
+            return ProblemWithCode(StatusCodes.Status400BadRequest, "The verification code is not valid.", ProblemCodes.InvalidTwoFactorCode);
+        }
+
+        await users.SetTwoFactorEnabledAsync(user, true);
+        var codes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryCodeCount) ?? [];
+        await RefreshCookieIfUsedAsync(user);
+        await audit.WriteAsync(AuditActions.MfaEnabled, user.Id, cancellationToken);
+        return Ok(new RecoveryCodesResponse([.. codes]));
+    }
+
+    /// <summary>Disables MFA after confirming the password, and removes the authenticator key.</summary>
+    [HttpPost("mfa/disable")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> DisableMfa(PasswordConfirmationRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!await users.CheckPasswordAsync(user, request.Password))
+        {
+            return ProblemWithCode(StatusCodes.Status400BadRequest, "The password is incorrect.", ProblemCodes.InvalidPassword);
+        }
+
+        await users.SetTwoFactorEnabledAsync(user, false);
+        await users.ResetAuthenticatorKeyAsync(user);
+        await RefreshCookieIfUsedAsync(user);
+        await audit.WriteAsync(AuditActions.MfaDisabled, user.Id, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Replaces all recovery codes with new ones (old codes stop working).</summary>
+    [HttpPost("mfa/recovery-codes")]
+    [ProducesResponseType<RecoveryCodesResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<RecoveryCodesResponse>> RegenerateRecoveryCodes(PasswordConfirmationRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!await users.CheckPasswordAsync(user, request.Password))
+        {
+            return ProblemWithCode(StatusCodes.Status400BadRequest, "The password is incorrect.", ProblemCodes.InvalidPassword);
+        }
+
+        if (!user.TwoFactorEnabled)
+        {
+            return ProblemWithCode(StatusCodes.Status400BadRequest, "Two-factor authentication is not enabled.", ProblemCodes.MfaNotEnabled);
+        }
+
+        var codes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryCodeCount) ?? [];
+        await audit.WriteAsync(AuditActions.RecoveryCodesRegenerated, user.Id, cancellationToken);
+        return Ok(new RecoveryCodesResponse([.. codes]));
+    }
+
+    /// <summary>
+    /// Permanently deletes the account and all data it owns, after confirming the password.
+    /// This cannot be undone.
+    /// </summary>
+    [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> Delete(PasswordConfirmationRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        if (!await users.CheckPasswordAsync(user, request.Password))
+        {
+            return ProblemWithCode(StatusCodes.Status400BadRequest, "The password is incorrect.", ProblemCodes.InvalidPassword);
+        }
+
+        var (email, language, id) = (user.Email, user.PreferredLanguage, user.Id);
+        var result = await users.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException("The account could not be deleted.");
+        }
+
+        await signIn.SignOutAsync();
+        await audit.WriteAsync(AuditActions.AccountDeleted, id, cancellationToken);
+        if (email is not null)
+        {
+            await emailSender.SendAsync(emails.Compose(AccountEmailKind.AccountDeleted, email, language, null), cancellationToken);
+        }
+
+        return NoContent();
+    }
+
+    private async Task RefreshCookieIfUsedAsync(ApplicationUser user)
+    {
+        // Security-sensitive changes rotate the security stamp; re-issue the cookie so the
+        // current web session continues while other sessions are invalidated.
+        if (User.Identity?.AuthenticationType == IdentityConstants.ApplicationScheme)
+        {
+            await signIn.RefreshSignInAsync(user);
+        }
+    }
+
+    private static string FormatKey(string key) =>
+        string.Join(' ', Enumerable.Range(0, (key.Length + 3) / 4).Select(i => key.Substring(i * 4, Math.Min(4, key.Length - (i * 4)))))
+            .ToLowerInvariant();
+}

@@ -12,6 +12,7 @@ namespace GlucoTrack.API.Hosting;
 internal static class ApiServiceCollectionExtensions
 {
     public const string CorsPolicyName = "GlucoTrackClients";
+    public const string AuthRateLimitPolicy = "auth";
 
     public static IServiceCollection AddGlucoTrackApi(
         this IServiceCollection services,
@@ -51,6 +52,14 @@ internal static class ApiServiceCollectionExtensions
                     "derived from the authenticated identity. This API does not diagnose, prescribe or " +
                     "calculate insulin doses.",
             };
+            document.Components ??= new OpenApiComponents();
+            document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+            document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                Description = "Access token from POST /api/v1/auth/login (mobile). The web app uses a secure session cookie instead.",
+            };
             return Task.CompletedTask;
         }));
 
@@ -62,6 +71,8 @@ internal static class ApiServiceCollectionExtensions
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
+        services.AddSingleton<GlucoTrack.API.Identity.AuthLinks>();
+        services.AddGlucoTrackIdentity(configuration, environment);
 
         AddRateLimiting(services, configuration);
         AddCors(services, configuration);
@@ -92,18 +103,28 @@ internal static class ApiServiceCollectionExtensions
     private static void AddRateLimiting(IServiceCollection services, IConfiguration configuration)
     {
         var permitLimit = configuration.GetValue("RateLimiting:PermitsPerMinute", 120);
+        var authPermitLimit = configuration.GetValue("RateLimiting:AuthPermitsPerMinute", 10);
 
         services.AddRateLimiter(limiter =>
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            // Partition by client address for now; once authentication exists, authenticated
-            // requests are partitioned by user identifier instead.
+            // Authenticated requests are limited per user, anonymous requests per client address.
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    PartitionKey(context),
                     _ => new FixedWindowRateLimiterOptions
                     {
                         PermitLimit = permitLimit,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                    }));
+            // Stricter limit for credential endpoints (brute force, email flooding).
+            limiter.AddPolicy(AuthRateLimitPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    "auth:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = authPermitLimit,
                         Window = TimeSpan.FromMinutes(1),
                         QueueLimit = 0,
                     }));
@@ -123,6 +144,14 @@ internal static class ApiServiceCollectionExtensions
                 }).ConfigureAwait(false);
             };
         });
+    }
+
+    private static string PartitionKey(HttpContext context)
+    {
+        var userId = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        return userId is not null
+            ? "user:" + userId
+            : "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown");
     }
 
     private static void AddCors(IServiceCollection services, IConfiguration configuration)

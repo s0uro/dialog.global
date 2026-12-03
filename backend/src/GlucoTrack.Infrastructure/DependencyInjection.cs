@@ -1,4 +1,9 @@
+using GlucoTrack.Application.Abstractions;
+using GlucoTrack.Application.Identity;
+using GlucoTrack.Infrastructure.Auditing;
+using GlucoTrack.Infrastructure.Email;
 using GlucoTrack.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +14,7 @@ public static class DependencyInjection
 {
     public const string ConnectionStringName = "GlucoTrack";
 
-    /// <summary>Registers persistence, time and other infrastructure services.</summary>
+    /// <summary>Registers persistence, email, auditing, time and other infrastructure services.</summary>
     /// <exception cref="InvalidOperationException">The database connection string is not configured.</exception>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -25,12 +30,28 @@ public static class DependencyInjection
 
         services.AddDbContext<GlucoTrackDbContext>(options => ConfigureDbContext(options, connectionString));
         services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IAuditLogger, AuditLogger>();
+
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
+        services.AddSingleton<IAccountEmailComposer, AccountEmailComposer>();
+        if (string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:Smtp:Host"]))
+        {
+            services.AddSingleton<IEmailSender, DisabledEmailSender>();
+        }
+        else
+        {
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        }
 
         services.AddHealthChecks()
             .AddDbContextCheck<GlucoTrackDbContext>("database", tags: ["ready"]);
 
         return services;
     }
+
+    /// <summary>Uses PostgreSQL (through EF Core) as the Identity user store.</summary>
+    public static IdentityBuilder AddGlucoTrackIdentityStores(this IdentityBuilder builder) =>
+        builder.AddEntityFrameworkStores<GlucoTrackDbContext>();
 
     internal static void ConfigureDbContext(DbContextOptionsBuilder options, string connectionString) =>
         options

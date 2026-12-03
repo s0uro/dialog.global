@@ -1,3 +1,7 @@
+using GlucoTrack.Domain.Auditing;
+using GlucoTrack.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GlucoTrack.Infrastructure.Persistence;
@@ -7,14 +11,17 @@ namespace GlucoTrack.Infrastructure.Persistence;
 /// entity configurations through <see cref="IEntityTypeConfiguration{TEntity}"/> classes in this
 /// assembly. Tables and columns use snake_case naming.
 /// </summary>
-public sealed class GlucoTrackDbContext(DbContextOptions<GlucoTrackDbContext> options) : DbContext(options)
+public sealed class GlucoTrackDbContext(DbContextOptions<GlucoTrackDbContext> options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(modelBuilder);
-        modelBuilder.HasDefaultSchema("glucotrack");
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(GlucoTrackDbContext).Assembly);
-        base.OnModelCreating(modelBuilder);
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.HasDefaultSchema("glucotrack");
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(GlucoTrackDbContext).Assembly);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

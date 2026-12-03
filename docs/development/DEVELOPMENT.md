@@ -47,19 +47,30 @@ pnpm --filter @glucotrack/mobile bundle:check   # verifies Metro can bundle Andr
 
 ## Environment variables
 
-| Variable                              | Used by     | Purpose                                  |
-| ------------------------------------- | ----------- | ---------------------------------------- |
-| `POSTGRES_PASSWORD`                   | compose     | Schema owner (migrations)                |
-| `APP_DB_PASSWORD`                     | compose     | Runtime DB role                          |
-| `ConnectionStrings__GlucoTrack`       | API, Worker | Database connection (required)           |
-| `ASPNETCORE_ENVIRONMENT`              | API         | `Development` enables Swagger            |
-| `OpenApi__Enabled`                    | API         | Expose OpenAPI outside Development       |
-| `Cors__AllowedOrigins__0..n`          | API         | Only for cross-origin clients            |
-| `RateLimiting__PermitsPerMinute`      | API         | Default 120                              |
-| `ReverseProxy__TrustForwardedHeaders` | API         | Only when reachable solely via the proxy |
-| `Api__UseHttpsRedirection`            | API         | When the API terminates TLS itself       |
-| `VITE_API_BASE_URL`                   | web build   | Empty = same origin                      |
-| `EXPO_PUBLIC_API_BASE_URL`            | mobile      | API URL reachable from the device        |
+| Variable                                            | Used by     | Purpose                                                |
+| --------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| `POSTGRES_PASSWORD`                                 | compose     | Schema owner (migrations)                              |
+| `APP_DB_PASSWORD`                                   | compose     | Runtime DB role                                        |
+| `ConnectionStrings__GlucoTrack`                     | API, Worker | Database connection (required)                         |
+| `ASPNETCORE_ENVIRONMENT`                            | API         | `Development` enables Swagger                          |
+| `OpenApi__Enabled`                                  | API         | Expose OpenAPI outside Development                     |
+| `Cors__AllowedOrigins__0..n`                        | API         | Only for cross-origin clients                          |
+| `RateLimiting__PermitsPerMinute`                    | API         | Default 120                                            |
+| `RateLimiting__AuthPermitsPerMinute`                | API         | Auth endpoints, default 10 per IP                      |
+| `App__PublicWebBaseUrl`                             | API         | Base URL used in email links                           |
+| `DataProtection__KeysPath`                          | API         | Persistent key ring directory (required in production) |
+| `Email__FromAddress`, `Email__FromName`             | API         | Sender of account emails                               |
+| `Email__Smtp__Host/Port/Security/Username/Password` | API         | SMTP; empty host = emails only logged (subject)        |
+| `ReverseProxy__TrustForwardedHeaders`               | API         | Only when reachable solely via the proxy               |
+| `Api__UseHttpsRedirection`                          | API         | When the API terminates TLS itself                     |
+| `VITE_API_BASE_URL`                                 | web build   | Empty = same origin                                    |
+| `EXPO_PUBLIC_API_BASE_URL`                          | mobile      | API URL reachable from the device                      |
+
+## Account emails locally
+
+`docker compose up` starts Mailpit; open http://localhost:8025 to read confirmation and
+password-reset emails. When running the API with `dotnet run` (Development, SMTP `localhost:1025`),
+start only the mailbox with `docker compose up -d mailpit`.
 
 ## Design tokens
 
