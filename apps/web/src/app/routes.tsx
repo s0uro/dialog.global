@@ -5,7 +5,7 @@ import { RedirectIfSignedIn, RequireAuth } from '../features/auth/RequireAuth.ts
 import { LandingPage } from '../features/landing/LandingPage.tsx';
 import { PublicLayout } from '../layouts/PublicLayout.tsx';
 import { NotFoundPage } from '../pages/NotFoundPage.tsx';
-import { RouteFallback } from './RouteFallback.tsx';
+import { RouteError, RouteFallback } from './RouteFallback.tsx';
 
 const handle = (titleKey: string): ShellHandle => ({ titleKey });
 
@@ -19,6 +19,7 @@ export const routes: RouteObject[] = [
   {
     element: <PublicLayout />,
     hydrateFallbackElement: <RouteFallback />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <LandingPage /> },
       {
@@ -79,6 +80,7 @@ export const routes: RouteObject[] = [
     path: 'app',
     element: <RequireAuth />,
     hydrateFallbackElement: <RouteFallback />,
+    errorElement: <RouteError />,
     children: [
       {
         lazy: async () => ({

@@ -17,6 +17,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
   time and value; the dashboard reuses the loaded profile (one query fewer). Results are
   checked against the in-memory formula by an integration test.
 - Removed the unused `recharts` dependency.
+- Web: a translated error page with a reload button is shown if a page fails to render or its
+  code cannot be downloaded (e.g. offline or after a new deployment); no error details shown.
 
 ### Added
 

@@ -11,7 +11,8 @@
   "states": {
     "loading": "Loading…",
     "empty": "Nothing here yet",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "pageError": "The page could not be loaded. Check your connection and try again."
   },
   "language": {
     "label": "Language",
