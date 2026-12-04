@@ -35,7 +35,7 @@ public sealed class DashboardService(ProfileService profiles, GlucoseService glu
         var latest = await glucose.GetLatestAsync(profile, cancellationToken).ConfigureAwait(false);
         var todayStats = await glucose.StatisticsAsync(profile, startOfToday, end < startOfTomorrow ? end : startOfTomorrow, cancellationToken).ConfigureAwait(false);
         var recentStats = await glucose.StatisticsAsync(profile, now - GlucoseService.DefaultPeriod, end, cancellationToken).ConfigureAwait(false);
-        var nutrition = await meals.GetDailyTotalsAsync(new DailyNutritionRequest(today), cancellationToken).ConfigureAwait(false);
+        var nutrition = await meals.GetDailyTotalsAsync(new DailyNutritionRequest(today), profile, cancellationToken).ConfigureAwait(false);
 
         return new DashboardResponse(
             profile.GlucoseUnit,

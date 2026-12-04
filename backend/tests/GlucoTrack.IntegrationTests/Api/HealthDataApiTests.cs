@@ -347,6 +347,37 @@ public sealed partial class HealthDataApiTests(PostgresFixture postgres) : IDisp
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mmolPerL", targetLow = 3.0m, targetHigh = 16.8m, timeZone = "UTC" })).StatusCode);
     }
 
+
+    [Fact]
+    public async Task Database_aggregated_statistics_match_the_in_memory_formula_exactly()
+    {
+        var (client, _) = await SignedInUserAsync();
+        using var _c = client;
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mmolPerL", targetLow = 3.9m, targetHigh = 10.0m, timeZone = "UTC" })).StatusCode);
+        var mmol = new[] { 3.4m, 4.1m, 5.5m, 6.2m, 7.85m, 9.9m, 10.0m, 10.1m, 13.3m, 22.2m };
+        var now = DateTimeOffset.UtcNow;
+        for (var i = 0; i < mmol.Length; i++)
+        {
+            await CreateReading(client, mmol[i], "mmolPerL", now.AddMinutes(-30 * (i + 1)));
+        }
+
+        var stats = await Json(await client.GetAsync(U("/api/v1/glucose-readings/statistics")));
+
+        var mg = mmol.Select(v => GlucoTrack.Domain.Glucose.GlucoseConcentration.Create(v, GlucoTrack.Domain.Glucose.GlucoseUnit.MmolPerL).ToMgPerDl()).ToArray();
+        var profileLow = Math.Round(3.9m * GlucoTrack.Domain.Glucose.GlucoseConcentration.MgPerDlPerMmolPerL, 2, MidpointRounding.AwayFromZero);
+        var profileHigh = Math.Round(10.0m * GlucoTrack.Domain.Glucose.GlucoseConcentration.MgPerDlPerMmolPerL, 2, MidpointRounding.AwayFromZero);
+        var expected = GlucoTrack.Application.Glucose.GlucoseStatistics.Calculate(mg, now, now, GlucoTrack.Domain.Glucose.GlucoseUnit.MmolPerL, profileLow, profileHigh);
+
+        Assert.True(stats.GetProperty("sufficientData").GetBoolean());
+        Assert.Equal(expected.Average, stats.GetProperty("average").GetDecimal());
+        Assert.Equal(expected.Minimum, stats.GetProperty("minimum").GetDecimal());
+        Assert.Equal(expected.Maximum, stats.GetProperty("maximum").GetDecimal());
+        Assert.Equal(expected.StandardDeviation, stats.GetProperty("standardDeviation").GetDecimal());
+        Assert.Equal(expected.PercentBelowRange, stats.GetProperty("percentBelowRange").GetDecimal());
+        Assert.Equal(expected.PercentInRange, stats.GetProperty("percentInRange").GetDecimal());
+        Assert.Equal(expected.PercentAboveRange, stats.GetProperty("percentAboveRange").GetDecimal());
+    }
+
     [GeneratedRegex(@"https://app\.example\.test/\S+")]
     private static partial Regex LinkPattern();
 }

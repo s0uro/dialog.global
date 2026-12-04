@@ -1,3 +1,4 @@
+using GlucoTrack.Application.Abstractions;
 using GlucoTrack.Application.Profiles;
 using GlucoTrack.Domain.Glucose;
 
@@ -14,6 +15,7 @@ public static class GlucoseStatistics
         : mgPerDl > targetHighMgPerDl ? RangeStatus.Above
         : RangeStatus.InRange;
 
+    /// <summary>Statistics from individual values (mg/dL).</summary>
     public static GlucoseStatisticsResponse Calculate(
         IReadOnlyCollection<decimal> valuesMgPerDl,
         DateTimeOffset fromUtc,
@@ -23,7 +25,36 @@ public static class GlucoseStatistics
         decimal targetHighMgPerDl)
     {
         ArgumentNullException.ThrowIfNull(valuesMgPerDl);
-        var count = valuesMgPerDl.Count;
+        return Calculate(Aggregate(valuesMgPerDl, targetLowMgPerDl, targetHighMgPerDl), fromUtc, toUtc, unit, targetLowMgPerDl, targetHighMgPerDl);
+    }
+
+    /// <summary>The sufficient statistics of a set of values, as the database computes them.</summary>
+    public static GlucoseAggregate Aggregate(IReadOnlyCollection<decimal> valuesMgPerDl, decimal targetLowMgPerDl, decimal targetHighMgPerDl)
+    {
+        ArgumentNullException.ThrowIfNull(valuesMgPerDl);
+        return valuesMgPerDl.Count == 0
+            ? GlucoseAggregate.Empty
+            : new GlucoseAggregate(
+                valuesMgPerDl.Count,
+                valuesMgPerDl.Sum(),
+                valuesMgPerDl.Sum(v => v * v),
+                valuesMgPerDl.Min(),
+                valuesMgPerDl.Max(),
+                valuesMgPerDl.Count(v => Classify(v, targetLowMgPerDl, targetHighMgPerDl) == RangeStatus.Below),
+                valuesMgPerDl.Count(v => Classify(v, targetLowMgPerDl, targetHighMgPerDl) == RangeStatus.Above));
+    }
+
+    /// <summary>Statistics from sufficient statistics (count, sum, sum of squares, extremes, counts).</summary>
+    public static GlucoseStatisticsResponse Calculate(
+        GlucoseAggregate aggregate,
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        GlucoseUnit unit,
+        decimal targetLowMgPerDl,
+        decimal targetHighMgPerDl)
+    {
+        ArgumentNullException.ThrowIfNull(aggregate);
+        var count = aggregate.Count;
         var low = ProfileService.Display(targetLowMgPerDl, unit);
         var high = ProfileService.Display(targetHighMgPerDl, unit);
         if (count < MinimumReadings)
@@ -32,11 +63,10 @@ public static class GlucoseStatistics
                 null, null, null, null, null, null, null);
         }
 
-        var average = valuesMgPerDl.Average();
-        var variance = valuesMgPerDl.Sum(v => (v - average) * (v - average)) / (count - 1);
+        var average = aggregate.Sum / count;
+        // Sample variance from the sums; exact in decimal arithmetic. Clamp tiny negative rounding.
+        var variance = Math.Max(0m, (aggregate.SumOfSquares - (aggregate.Sum * aggregate.Sum / count)) / (count - 1));
         var sd = (decimal)Math.Sqrt((double)variance);
-        var below = valuesMgPerDl.Count(v => Classify(v, targetLowMgPerDl, targetHighMgPerDl) == RangeStatus.Below);
-        var above = valuesMgPerDl.Count(v => Classify(v, targetLowMgPerDl, targetHighMgPerDl) == RangeStatus.Above);
 
         decimal Percent(int n) => Math.Round(100m * n / count, 1, MidpointRounding.AwayFromZero);
         decimal SdDisplay() => unit == GlucoseUnit.MmolPerL
@@ -46,11 +76,11 @@ public static class GlucoseStatistics
         return new GlucoseStatisticsResponse(
             fromUtc, toUtc, unit, low, high, count, MinimumReadings, true,
             ProfileService.Display(average, unit),
-            ProfileService.Display(valuesMgPerDl.Min(), unit),
-            ProfileService.Display(valuesMgPerDl.Max(), unit),
+            ProfileService.Display(aggregate.Minimum, unit),
+            ProfileService.Display(aggregate.Maximum, unit),
             SdDisplay(),
-            Percent(below),
-            Percent(count - below - above),
-            Percent(above));
+            Percent(aggregate.BelowCount),
+            Percent(count - aggregate.BelowCount - aggregate.AboveCount),
+            Percent(aggregate.AboveCount));
     }
 }

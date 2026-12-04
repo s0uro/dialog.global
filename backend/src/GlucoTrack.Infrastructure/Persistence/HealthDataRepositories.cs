@@ -70,11 +70,30 @@ internal sealed class GlucoseReadingRepository(GlucoTrackDbContext db) : IGlucos
         return (items, total);
     }
 
-    public async Task<IReadOnlyList<GlucoseReading>> ListInPeriodAsync(Guid userId, DateTimeOffset fromUtc, DateTimeOffset toUtc, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<GlucoseValueAt>> ListValuesInPeriodAsync(Guid userId, DateTimeOffset fromUtc, DateTimeOffset toUtc, CancellationToken cancellationToken) =>
         await db.GlucoseReadings.AsNoTracking()
             .Where(r => r.UserId == userId && r.MeasuredAtUtc >= fromUtc && r.MeasuredAtUtc < toUtc)
             .OrderBy(r => r.MeasuredAtUtc)
+            .Select(r => new GlucoseValueAt(r.MeasuredAtUtc, r.ValueMgPerDl))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<GlucoseAggregate> AggregateInPeriodAsync(Guid userId, DateTimeOffset fromUtc, DateTimeOffset toUtc, decimal targetLowMgPerDl, decimal targetHighMgPerDl, CancellationToken cancellationToken)
+    {
+        // One row from the database instead of every reading of the period (up to 90 days of CGM data).
+        var aggregate = await db.GlucoseReadings.AsNoTracking()
+            .Where(r => r.UserId == userId && r.MeasuredAtUtc >= fromUtc && r.MeasuredAtUtc < toUtc)
+            .GroupBy(r => 1)
+            .Select(g => new GlucoseAggregate(
+                g.Count(),
+                g.Sum(r => r.ValueMgPerDl),
+                g.Sum(r => r.ValueMgPerDl * r.ValueMgPerDl),
+                g.Min(r => r.ValueMgPerDl),
+                g.Max(r => r.ValueMgPerDl),
+                g.Count(r => r.ValueMgPerDl < targetLowMgPerDl),
+                g.Count(r => r.ValueMgPerDl > targetHighMgPerDl)))
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return aggregate ?? GlucoseAggregate.Empty;
+    }
 
     public Task<GlucoseReading?> FindLatestAsync(Guid userId, CancellationToken cancellationToken) =>
         db.GlucoseReadings.AsNoTracking()

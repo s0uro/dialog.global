@@ -100,7 +100,7 @@ public sealed class GlucoseService(
         var profile = await profiles.GetOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         var zone = UserTime.Resolve(profile.TimeZone);
         var (from, to) = ResolvePeriod(request);
-        var list = await readings.ListInPeriodAsync(currentUser.UserId, from, to, cancellationToken).ConfigureAwait(false);
+        var list = await readings.ListValuesInPeriodAsync(currentUser.UserId, from, to, cancellationToken).ConfigureAwait(false);
         var unit = profile.GlucoseUnit;
         var days = list
             .GroupBy(r => UserTime.LocalDate(r.MeasuredAtUtc, zone))
@@ -118,9 +118,10 @@ public sealed class GlucoseService(
 
     internal async Task<GlucoseStatisticsResponse> StatisticsAsync(HealthProfile profile, DateTimeOffset fromUtc, DateTimeOffset toUtc, CancellationToken cancellationToken)
     {
-        var list = await readings.ListInPeriodAsync(currentUser.UserId, fromUtc, toUtc, cancellationToken).ConfigureAwait(false);
+        var aggregate = await readings.AggregateInPeriodAsync(
+            currentUser.UserId, fromUtc, toUtc, profile.TargetLowMgPerDl, profile.TargetHighMgPerDl, cancellationToken).ConfigureAwait(false);
         return GlucoseStatistics.Calculate(
-            [.. list.Select(r => r.ValueMgPerDl)], fromUtc, toUtc, profile.GlucoseUnit, profile.TargetLowMgPerDl, profile.TargetHighMgPerDl);
+            aggregate, fromUtc, toUtc, profile.GlucoseUnit, profile.TargetLowMgPerDl, profile.TargetHighMgPerDl);
     }
 
     internal async Task<GlucoseReadingResponse?> GetLatestAsync(HealthProfile profile, CancellationToken cancellationToken)

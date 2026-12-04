@@ -32,6 +32,15 @@ public sealed record GlucoseReadingFilter(
     int Page,
     int PageSize);
 
+/// <summary>A reading reduced to what period calculations need.</summary>
+public readonly record struct GlucoseValueAt(DateTimeOffset MeasuredAtUtc, decimal ValueMgPerDl);
+
+/// <summary>Sufficient statistics of a set of readings, in mg/dL.</summary>
+public sealed record GlucoseAggregate(int Count, decimal Sum, decimal SumOfSquares, decimal Minimum, decimal Maximum, int BelowCount, int AboveCount)
+{
+    public static readonly GlucoseAggregate Empty = new(0, 0, 0, 0, 0, 0, 0);
+}
+
 public interface IGlucoseReadingRepository
 {
     Task<GlucoseReading?> FindAsync(Guid userId, Guid id, CancellationToken cancellationToken);
@@ -39,8 +48,14 @@ public interface IGlucoseReadingRepository
     /// <summary>A page of readings, newest first, and the total number matching the filter.</summary>
     Task<(IReadOnlyList<GlucoseReading> Items, int TotalCount)> ListAsync(Guid userId, GlucoseReadingFilter filter, CancellationToken cancellationToken);
 
-    /// <summary>All readings in [fromUtc, toUtc), oldest first.</summary>
-    Task<IReadOnlyList<GlucoseReading>> ListInPeriodAsync(Guid userId, DateTimeOffset fromUtc, DateTimeOffset toUtc, CancellationToken cancellationToken);
+    /// <summary>Time and canonical value of every reading in [fromUtc, toUtc), oldest first.</summary>
+    Task<IReadOnlyList<GlucoseValueAt>> ListValuesInPeriodAsync(Guid userId, DateTimeOffset fromUtc, DateTimeOffset toUtc, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Aggregates over the readings in [fromUtc, toUtc), computed by the database so no rows are
+    /// transferred. Below/above counts use the given targets in mg/dL (bounds count as in range).
+    /// </summary>
+    Task<GlucoseAggregate> AggregateInPeriodAsync(Guid userId, DateTimeOffset fromUtc, DateTimeOffset toUtc, decimal targetLowMgPerDl, decimal targetHighMgPerDl, CancellationToken cancellationToken);
 
     Task<GlucoseReading?> FindLatestAsync(Guid userId, CancellationToken cancellationToken);
 

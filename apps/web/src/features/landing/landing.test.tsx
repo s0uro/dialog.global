@@ -134,7 +134,7 @@ describe('legal placeholders', () => {
     ['/terms', 'Terms of service'],
   ])('%s says the document is in preparation and lists commitments', async (path, title) => {
     const { container } = renderRoute(path);
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByText('In preparation')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Your data stays yours' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Features' })[0]).toHaveAttribute(

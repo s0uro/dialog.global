@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Validation schemas and measurement logic shared by GlucoTrack clients.",
   "exports": {
     ".": "./src/index.ts"

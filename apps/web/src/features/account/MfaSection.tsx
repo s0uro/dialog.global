@@ -1,7 +1,6 @@
 import type { AuthenticatorSetup } from '@glucotrack/shared-types';
 import { totpCodeSchema } from '@glucotrack/validation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Badge, Button, Card, Spinner, TextField } from '../../components/ui/index.ts';
@@ -19,9 +18,14 @@ function QrCode({ uri, label }: { uri: string; label: string }) {
   const [src, setSrc] = useState<string>();
   useEffect(() => {
     let active = true;
-    void QRCode.toString(uri, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }).then((svg) => {
-      if (active) setSrc(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
-    });
+    // The QR library is loaded only when someone actually sets up an authenticator.
+    void import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toString(uri, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }),
+      )
+      .then((svg) => {
+        if (active) setSrc(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+      });
     return () => {
       active = false;
     };

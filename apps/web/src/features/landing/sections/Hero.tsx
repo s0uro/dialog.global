@@ -77,12 +77,12 @@ export function Hero() {
           className="mx-auto mt-7 text-[clamp(2.6rem,7.2vw,5.75rem)] font-bold leading-[0.98] tracking-[-0.045em]"
         >
           <span className="block">
-            <RisingWords text={line1} from={120} />
+            <RisingWords text={line1} from={0} />
           </span>{' '}
           <span className="block">
             <RisingWords
               text={t('hero.titleLine2')}
-              from={120 + line1.split(' ').length * 70 + 80}
+              from={line1.split(' ').length * 70 + 80}
               className="hero-gradient"
             />
           </span>

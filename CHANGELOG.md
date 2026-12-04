@@ -4,6 +4,20 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Performance
+
+- Web: authenticated pages, auth and legal pages are loaded on demand per route; the QR code
+  library loads only during authenticator setup; shared packages are marked side-effect free so
+  unused validation schemas are dropped. Initial JavaScript: 232 KB → 174 KB gzip.
+- Homepage: the hero gradient no longer animates forever and the word entrance animates
+  transform/opacity only (no blur filter), so no non-composited animations remain; the
+  headline starts animating immediately.
+- API: glucose statistics are aggregated in the database instead of loading every reading
+  (90-day median 166 ms → 20 ms on 25,920 synthetic readings); the daily summary reads only
+  time and value; the dashboard reuses the loaded profile (one query fewer). Results are
+  checked against the in-memory formula by an integration test.
+- Removed the unused `recharts` dependency.
+
 ### Added
 
 - Web glucose screen: add, edit and delete readings (mg/dL or mmol/L, decimal comma accepted,

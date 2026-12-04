@@ -30,7 +30,6 @@
     "react-hook-form": "^7.92.0",
     "react-i18next": "catalog:",
     "react-router": "^7.18.7",
-    "recharts": "^3.11.3",
     "zod": "catalog:"
   },
   "devDependencies": {

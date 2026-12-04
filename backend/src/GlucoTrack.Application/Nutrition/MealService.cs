@@ -1,3 +1,4 @@
+using GlucoTrack.Domain.Profiles;
 using GlucoTrack.Application.Abstractions;
 using GlucoTrack.Application.Common;
 using GlucoTrack.Application.Profiles;
@@ -68,6 +69,12 @@ public sealed class MealService(
     {
         ArgumentNullException.ThrowIfNull(request);
         var profile = await profiles.GetOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return await GetDailyTotalsAsync(request, profile, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Daily totals for a profile the caller has already loaded (saves a query).</summary>
+    internal async Task<DailyNutritionResponse> GetDailyTotalsAsync(DailyNutritionRequest request, HealthProfile profile, CancellationToken cancellationToken)
+    {
         var zone = UserTime.Resolve(profile.TimeZone);
         var date = request.Date ?? UserTime.LocalDate(time.GetUtcNow(), zone);
         var from = UserTime.StartOfDayUtc(date, zone);

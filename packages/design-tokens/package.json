@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Clinical design tokens shared by the GlucoTrack web and mobile apps.",
   "exports": {
     ".": "./src/index.ts",

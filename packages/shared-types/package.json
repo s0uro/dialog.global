@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "TypeScript types shared by GlucoTrack clients. Mirrors the API contract.",
   "exports": {
     ".": "./src/index.ts"
