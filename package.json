@@ -1,7 +1,7 @@
 {
   "name": "glucotrack",
   "private": true,
-  "description": "GlucoTrack — a free, bilingual diabetes self-management platform (monorepo).",
+  "description": "GlucoTrack \u2014 a free, bilingual diabetes self-management platform (monorepo).",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.28.0",
   "engines": {
@@ -22,5 +22,11 @@
   "devDependencies": {
     "prettier": "catalog:",
     "typescript": "catalog:"
+  },
+  "pnpm": {
+    "overrides": {
+      "glob@<14.0.6": "^14.0.6",
+      "minimatch@<11.0.8": "^11.0.8"
+    }
   }
 }

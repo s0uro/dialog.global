@@ -188,8 +188,10 @@ describe('dashboard, meals, health profile and consent endpoints', () => {
     const fetch = vi.fn().mockImplementation(() => Promise.resolve(jsonResponse(200, {})));
     return { fetch, client: createApiClient({ baseUrl: '', fetch }) };
   }
-  const call = (fetch: ReturnType<typeof vi.fn>, index = 0) =>
-    [fetch.mock.calls[index]?.[0], (fetch.mock.calls[index]?.[1] as RequestInit).method];
+  const call = (fetch: ReturnType<typeof vi.fn>, index = 0) => [
+    fetch.mock.calls[index]?.[0],
+    (fetch.mock.calls[index]?.[1] as RequestInit).method,
+  ];
 
   it('uses the expected paths and methods', async () => {
     const { fetch, client } = setup();

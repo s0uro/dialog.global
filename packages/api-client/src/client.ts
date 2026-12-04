@@ -149,8 +149,7 @@ export function createApiClient(options: ApiClientOptions) {
         request<DailyNutrition>(`/meals/daily-totals${toQuery({ date })}`, { signal }),
     },
     healthProfile: {
-      get: (signal?: AbortSignal) =>
-        request<HealthProfile>('/users/me/health-profile', { signal }),
+      get: (signal?: AbortSignal) => request<HealthProfile>('/users/me/health-profile', { signal }),
       update: (input: UpdateHealthProfileInput) =>
         request<HealthProfile>('/users/me/health-profile', { method: 'PUT', body: input }),
     },
