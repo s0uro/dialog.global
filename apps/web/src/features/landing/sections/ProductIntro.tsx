@@ -36,7 +36,9 @@ export function ProductIntro() {
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <ScrollReveal>
-          <p className="text-center text-label tracking-wide text-teal-text uppercase">{t('intro.eyebrow')}</p>
+          <p className="text-center text-label tracking-wide text-teal-text uppercase">
+            {t('intro.eyebrow')}
+          </p>
         </ScrollReveal>
         <ScrubText
           as="h2"
