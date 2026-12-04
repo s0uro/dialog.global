@@ -55,6 +55,214 @@ namespace GlucoTrack.Infrastructure.Persistence.Migrations
                     b.ToTable("audit_logs", "glucotrack");
                 });
 
+            modelBuilder.Entity("GlucoTrack.Domain.Consents.ConsentRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Granted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("granted");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_consent_records");
+
+                    b.HasIndex("UserId", "Type", "RecordedAtUtc")
+                        .HasDatabaseName("ix_consent_records_user_id_type_recorded_at_utc");
+
+                    b.ToTable("consent_records", "glucotrack");
+                });
+
+            modelBuilder.Entity("GlucoTrack.Domain.Glucose.GlucoseReading", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Context")
+                        .HasColumnType("integer")
+                        .HasColumnName("context");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTimeOffset>("MeasuredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("measured_at_utc");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer")
+                        .HasColumnName("source");
+
+                    b.Property<int>("Unit")
+                        .HasColumnType("integer")
+                        .HasColumnName("unit");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(9, 3)
+                        .HasColumnType("numeric(9,3)")
+                        .HasColumnName("value");
+
+                    b.Property<decimal>("ValueMgPerDl")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)")
+                        .HasColumnName("value_mg_per_dl");
+
+                    b.HasKey("Id")
+                        .HasName("pk_glucose_readings");
+
+                    b.HasIndex("UserId", "MeasuredAtUtc")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_glucose_readings_user_id_measured_at_utc");
+
+                    b.ToTable("glucose_readings", "glucotrack", t =>
+                        {
+                            t.HasCheckConstraint("ck_glucose_readings_value_mg_per_dl", "value_mg_per_dl BETWEEN 9.99 AND 1000.01");
+                        });
+                });
+
+            modelBuilder.Entity("GlucoTrack.Domain.Nutrition.Meal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTimeOffset>("EatenAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("eaten_at_utc");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_meals");
+
+                    b.HasIndex("UserId", "EatenAtUtc")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_meals_user_id_eaten_at_utc");
+
+                    b.ToTable("meals", "glucotrack");
+                });
+
+            modelBuilder.Entity("GlucoTrack.Domain.Profiles.HealthProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("BirthYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("birth_year");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int?>("DiabetesType")
+                        .HasColumnType("integer")
+                        .HasColumnName("diabetes_type");
+
+                    b.Property<int?>("DiagnosisYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("diagnosis_year");
+
+                    b.Property<int>("GlucoseUnit")
+                        .HasColumnType("integer")
+                        .HasColumnName("glucose_unit");
+
+                    b.Property<decimal>("TargetHighMgPerDl")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("target_high_mg_per_dl");
+
+                    b.Property<decimal>("TargetLowMgPerDl")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("target_low_mg_per_dl");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("time_zone");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("UsesGlucoseMonitor")
+                        .HasColumnType("boolean")
+                        .HasColumnName("uses_glucose_monitor");
+
+                    b.Property<bool>("UsesInsulin")
+                        .HasColumnType("boolean")
+                        .HasColumnName("uses_insulin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_health_profiles");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_health_profiles_user_id");
+
+                    b.ToTable("health_profiles", "glucotrack");
+                });
+
             modelBuilder.Entity("GlucoTrack.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -351,6 +559,105 @@ namespace GlucoTrack.Infrastructure.Persistence.Migrations
                         .HasName("pk_user_tokens");
 
                     b.ToTable("user_tokens", "glucotrack");
+                });
+
+            modelBuilder.Entity("GlucoTrack.Domain.Consents.ConsentRecord", b =>
+                {
+                    b.HasOne("GlucoTrack.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_consent_records_users_user_id");
+                });
+
+            modelBuilder.Entity("GlucoTrack.Domain.Glucose.GlucoseReading", b =>
+                {
+                    b.HasOne("GlucoTrack.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_glucose_readings_users_user_id");
+                });
+
+            modelBuilder.Entity("GlucoTrack.Domain.Nutrition.Meal", b =>
+                {
+                    b.HasOne("GlucoTrack.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_meals_users_user_id");
+
+                    b.OwnsMany("GlucoTrack.Domain.Nutrition.MealItem", "Items", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer")
+                                .HasColumnName("id");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<decimal?>("AmountGrams")
+                                .HasPrecision(8, 2)
+                                .HasColumnType("numeric(8,2)")
+                                .HasColumnName("amount_grams");
+
+                            b1.Property<decimal>("CarbohydratesGrams")
+                                .HasPrecision(8, 2)
+                                .HasColumnType("numeric(8,2)")
+                                .HasColumnName("carbohydrates_grams");
+
+                            b1.Property<decimal?>("EnergyKcal")
+                                .HasPrecision(8, 2)
+                                .HasColumnType("numeric(8,2)")
+                                .HasColumnName("energy_kcal");
+
+                            b1.Property<decimal?>("FatGrams")
+                                .HasPrecision(8, 2)
+                                .HasColumnType("numeric(8,2)")
+                                .HasColumnName("fat_grams");
+
+                            b1.Property<Guid>("MealId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("meal_id");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("name");
+
+                            b1.Property<decimal?>("ProteinGrams")
+                                .HasPrecision(8, 2)
+                                .HasColumnType("numeric(8,2)")
+                                .HasColumnName("protein_grams");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_meal_items");
+
+                            b1.HasIndex("MealId")
+                                .HasDatabaseName("ix_meal_items_meal_id");
+
+                            b1.ToTable("meal_items", "glucotrack");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MealId")
+                                .HasConstraintName("fk_meal_items_meals_meal_id");
+                        });
+
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("GlucoTrack.Domain.Profiles.HealthProfile", b =>
+                {
+                    b.HasOne("GlucoTrack.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_health_profiles_users_user_id");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

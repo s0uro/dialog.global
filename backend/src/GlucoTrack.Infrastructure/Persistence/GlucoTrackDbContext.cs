@@ -1,4 +1,8 @@
 using GlucoTrack.Domain.Auditing;
+using GlucoTrack.Domain.Consents;
+using GlucoTrack.Domain.Glucose;
+using GlucoTrack.Domain.Nutrition;
+using GlucoTrack.Domain.Profiles;
 using GlucoTrack.Infrastructure.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -16,6 +20,14 @@ public sealed class GlucoTrackDbContext(DbContextOptions<GlucoTrackDbContext> op
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<HealthProfile> HealthProfiles => Set<HealthProfile>();
+
+    public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
+
+    public DbSet<GlucoseReading> GlucoseReadings => Set<GlucoseReading>();
+
+    public DbSet<Meal> Meals => Set<Meal>();
 
     /// <summary>
     /// Data Protection key ring (signs session cookies, tokens and email links) for hosts without a

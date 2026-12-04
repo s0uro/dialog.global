@@ -16,4 +16,6 @@ public static class AuditActions
     public const string MfaDisabled = "user.mfa_disabled";
     public const string RecoveryCodesRegenerated = "user.recovery_codes_regenerated";
     public const string AccountDeleted = "user.account_deleted";
+    public const string ConsentGranted = "consent.granted";
+    public const string ConsentWithdrawn = "consent.withdrawn";
 }

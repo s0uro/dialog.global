@@ -31,6 +31,11 @@ public static class DependencyInjection
         services.AddDbContext<GlucoTrackDbContext>(options => ConfigureDbContext(options, connectionString));
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IAuditLogger, AuditLogger>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IHealthProfileRepository, HealthProfileRepository>();
+        services.AddScoped<IConsentRepository, ConsentRepository>();
+        services.AddScoped<IGlucoseReadingRepository, GlucoseReadingRepository>();
+        services.AddScoped<IMealRepository, MealRepository>();
 
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddSingleton<IAccountEmailComposer, AccountEmailComposer>();

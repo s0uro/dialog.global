@@ -20,7 +20,7 @@ RUN dotnet publish src/GlucoTrack.API/GlucoTrack.API.csproj -c Release -o /app -
  && mkdir -p /data-protection-keys
 
 # Chiseled image: no shell or package manager, runs as a non-root user on port 8080.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS runtime
 WORKDIR /app
 COPY --from=build /app ./
 # Mount point for the persistent Data Protection key ring (session cookies, tokens, email links),
