@@ -36,17 +36,17 @@ export function ProductIntro() {
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <ScrollReveal>
-          <p className="text-label tracking-wide text-teal-text uppercase">{t('intro.eyebrow')}</p>
+          <p className="text-center text-label tracking-wide text-teal-text uppercase">{t('intro.eyebrow')}</p>
         </ScrollReveal>
         <ScrubText
           as="h2"
           id="product-heading"
           text={t('intro.title')}
-          className="mt-5 max-w-5xl text-[clamp(2.4rem,6.4vw,5.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-navy"
+          className="mx-auto mt-5 max-w-5xl text-center text-balance text-[clamp(2.4rem,6.4vw,5.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-navy"
         />
         <ScrubText
           text={t('intro.body')}
-          className="mt-10 max-w-4xl text-[clamp(1.25rem,2.4vw,1.875rem)] leading-snug font-medium tracking-[-0.01em] text-navy"
+          className="mx-auto mt-8 max-w-4xl text-center text-pretty text-[clamp(1.25rem,2.4vw,1.875rem)] leading-snug font-medium tracking-[-0.01em] text-navy"
         />
 
         {/* One connected timeline instead of a grid of cards. */}

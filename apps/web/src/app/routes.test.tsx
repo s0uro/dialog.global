@@ -43,7 +43,8 @@ describe('application routes', () => {
     vi.spyOn(api.system, 'getInfo').mockRejectedValue(new NetworkError('offline'));
     renderRoute('/');
 
-    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Language' })[0]!, 'el');
+    await userEvent.click(screen.getAllByLabelText('Language')[0]!);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Ελληνικά' })[0]!);
 
     expect(
       await screen.findByRole('heading', {

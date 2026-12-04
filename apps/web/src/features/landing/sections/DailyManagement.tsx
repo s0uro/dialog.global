@@ -10,14 +10,18 @@ const keys: DailyPanel[] = ['meals', 'insulin', 'medication'];
 export function DailyManagement() {
   const { t } = useTranslation('landing');
   return (
-    <section aria-labelledby="daily-heading" className="bg-surface py-24 sm:py-32">
+    <section
+      id="daily"
+      aria-labelledby="daily-heading"
+      className="bg-surface py-16 sm:py-24 lg:py-28"
+    >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           id="daily-heading"
           eyebrow={t('daily.eyebrow')}
           title={t('daily.title')}
           body={t('daily.body')}
-          className="max-w-3xl"
+          align="center"
         />
         <div className="mt-12 lg:mt-4">
           <StickyShowcase
@@ -36,7 +40,7 @@ export function DailyManagement() {
             renderInlineVisual={(key) => <DailyMockup only={key} />}
           />
         </div>
-        <ScrollReveal className="mt-10 flex max-w-3xl items-start gap-3 border-t border-border pt-6 lg:mt-0">
+        <ScrollReveal className="mx-auto mt-10 flex max-w-3xl items-start gap-3 border-t border-border pt-6 lg:mt-0">
           <ShieldCheck aria-hidden="true" size={20} className="mt-0.5 shrink-0 text-teal-text" />
           <p className="text-body text-text">{t('daily.safety')}</p>
         </ScrollReveal>

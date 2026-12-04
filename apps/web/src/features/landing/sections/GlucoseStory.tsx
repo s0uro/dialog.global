@@ -26,7 +26,7 @@ export function GlucoseStory() {
     <section
       id="features"
       aria-labelledby="glucose-heading"
-      className="scroll-mt-20 py-24 sm:py-32"
+      className="scroll-mt-20 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">

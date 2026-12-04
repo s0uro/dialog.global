@@ -1,14 +1,9 @@
 import { ArrowRight, RotateCcw } from 'lucide-react';
-import { Fragment, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { DashboardMockup } from '../mockups/DashboardMockup.tsx';
 import { useEntryDemo } from '../mockups/useEntryDemo.ts';
-import { useParallax } from '../motion/useParallax.ts';
-import { useScrollProgress } from '../motion/useScrollProgress.ts';
 import { ProductShowcase } from '../ProductShowcase.tsx';
-
-const delay = (ms: number) => ({ '--hero-delay': `${ms}ms` }) as CSSProperties;
 
 export const primaryCta =
   'group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-on-primary shadow-[0_10px_30px_-10px_rgb(22_50_79/0.55)] transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-navy-hover hover:shadow-[0_16px_40px_-12px_rgb(22_50_79/0.6)]';
@@ -17,131 +12,71 @@ export const primaryCta =
 export const primaryCtaOnDark =
   'group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 font-semibold text-navy shadow-[0_10px_40px_-10px_rgb(40_120_184/0.7)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-12px_rgb(22_140_134/0.8)]';
 
-export const secondaryCta =
-  'inline-flex min-h-12 items-center justify-center rounded-full border border-white/30 px-7 font-semibold text-white transition-colors duration-300 hover:border-white/60 hover:bg-white/10';
-
-/** Headline words rise one after another, each out of its own mask. */
-function RisingWords({
-  text,
-  from,
-  className,
-}: {
-  text: string;
-  from: number;
-  className?: string;
-}) {
-  return text.split(' ').map((word, index) => (
-    <Fragment key={index}>
-      {index > 0 && ' '}
-      <span className="hero-word">
-        <span style={delay(from + index * 70)} className={className}>
-          {word}
-        </span>
-      </span>
-    </Fragment>
-  ));
-}
-
 export function Hero() {
   const { t } = useTranslation('landing');
-  const glow = useParallax<HTMLDivElement>(-0.15);
-  const tilt = useScrollProgress<HTMLDivElement>({ start: 1, end: 0.3 });
-  const { ref: demoRef, state: demoState, replay, playing } = useEntryDemo();
-  const line1 = t('hero.titleLine1');
+  const { ref, state, replay, playing } = useEntryDemo();
 
   return (
-    // Pulled up under the transparent header so the navy runs to the top of the page.
-    <section
-      aria-labelledby="hero-heading"
-      className="relative -mt-16 overflow-x-clip bg-navy pt-16 text-white"
-    >
-      <div ref={glow} aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="hero-aurora absolute -top-1/4 left-[-10%] size-[48rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(40_120_184/0.55),transparent)]" />
-        <div className="hero-aurora absolute top-[10%] right-[-15%] size-[40rem] max-w-none rounded-full bg-[radial-gradient(closest-side,rgb(22_140_134/0.45),transparent)] [animation-delay:-9s]" />
-      </div>
+    <section aria-labelledby="hero-heading" className="relative -mt-16 bg-navy pt-16 text-white">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.09)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent_65%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgb(22_140_134/0.28),transparent_60%)]"
       />
-
-      <div className="relative mx-auto max-w-7xl px-5 pt-14 text-center sm:px-8 sm:pt-20 lg:pt-24">
-        <p
-          className="hero-in inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-label tracking-wide text-white/85 uppercase backdrop-blur"
-          style={delay(0)}
-        >
-          <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-teal" />
-          {t('hero.eyebrow')}
-        </p>
-        <h1
-          id="hero-heading"
-          className="mx-auto mt-7 text-[clamp(2.6rem,7.2vw,5.75rem)] font-bold leading-[0.98] tracking-[-0.045em]"
-        >
-          <span className="block">
-            <RisingWords text={line1} from={0} />
-          </span>{' '}
-          <span className="block">
-            <RisingWords
-              text={t('hero.titleLine2')}
-              from={line1.split(' ').length * 70 + 80}
-              className="hero-gradient"
-            />
-          </span>
-        </h1>
-        <p
-          className="hero-in mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-white/80 sm:text-xl"
-          style={delay(700)}
-        >
-          {t('hero.body')}
-        </p>
-        <div
-          className="hero-in mt-10 flex flex-col justify-center gap-3 sm:flex-row"
-          style={delay(850)}
-        >
-          <Link to="/register" className={primaryCtaOnDark}>
-            {t('hero.ctaPrimary')}
-            <ArrowRight
-              aria-hidden="true"
-              size={18}
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </Link>
-          <a href="#product" className={secondaryCta}>
-            {t('hero.ctaSecondary')}
-          </a>
-        </div>
-        <p className="hero-in mx-auto mt-7 max-w-xl text-body-sm text-white/70" style={delay(1000)}>
-          <strong className="font-semibold text-white">{t('developmentNotice.title')}</strong>
-          {' · '}
-          {t('developmentNotice.body')}
-        </p>
-      </div>
-
-      {/* The product preview straightens up from a 3D tilt as the page scrolls, and overlaps
-          the boundary with the next (white) section. */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[34%] bg-surface" />
-      <figure className="relative mx-auto mt-16 max-w-6xl px-3 sm:mt-20 sm:px-8">
-        <div className="hero-visual" style={delay(900)}>
-          <div ref={tilt} className="scroll-tilt">
-            <div ref={demoRef}>
-              <ProductShowcase>
-                <DashboardMockup entry={demoState} />
-              </ProductShowcase>
-            </div>
+      <div className="relative mx-auto grid max-w-6xl gap-7 px-5 py-9 sm:gap-9 sm:px-8 sm:py-12">
+        <div className="mx-auto w-full max-w-4xl text-center">
+          <p className="text-caption font-semibold tracking-wider text-white/75 uppercase">
+            {t('hero.eyebrow')}
+          </p>
+          <h1
+            id="hero-heading"
+            className="mt-4 text-balance text-[clamp(2.25rem,4.4vw,4.2rem)] font-bold leading-[1.05] tracking-[-0.045em]"
+          >
+            {t('hero.titleLine1')}{' '}
+            <span className="hero-gradient block">{t('hero.titleLine2')}</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+            {t('hero.body')}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            <Link to="/register" className={primaryCtaOnDark}>
+              {t('hero.ctaPrimary')}
+              <ArrowRight aria-hidden="true" size={18} />
+            </Link>
+            <a
+              href="#product"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-white/85 underline decoration-white/40 underline-offset-4 hover:text-white"
+            >
+              {t('hero.ctaSecondary')}
+            </a>
           </div>
         </div>
-        <figcaption className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-caption text-text-secondary">
-          <span>{t('example.entryCaption')}</span>
-          <button
-            type="button"
-            onClick={replay}
-            disabled={playing}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold text-clinical-blue-text transition-opacity hover:underline disabled:opacity-50 motion-reduce:hidden"
-          >
-            <RotateCcw aria-hidden="true" size={14} />
-            {t('mockup.replay')}
-          </button>
-        </figcaption>
-      </figure>
+        <figure className="mx-auto w-full min-w-0 max-w-4xl">
+          <div ref={ref} className="text-text">
+            <ProductShowcase>
+              <DashboardMockup entry={state} />
+            </ProductShowcase>
+          </div>
+          <figcaption className="mt-2 text-center text-caption text-white/80">
+            <div className="flex flex-wrap items-center justify-center gap-x-4">
+              <span>{t('example.entryCaption')}</span>
+              <button
+                type="button"
+                onClick={replay}
+                disabled={playing}
+                className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-white hover:underline disabled:opacity-60 motion-reduce:hidden"
+              >
+                <RotateCcw aria-hidden="true" size={14} />
+                {t('mockup.replay')}
+              </button>
+            </div>
+            <p className="mt-1">
+              <strong>{t('developmentNotice.title')}</strong>
+              {' · '}
+              {t('developmentNotice.body')}
+            </p>
+          </figcaption>
+        </figure>
+      </div>
     </section>
   );
 }

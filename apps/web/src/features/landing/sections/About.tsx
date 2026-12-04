@@ -12,11 +12,12 @@ export function About() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="scroll-mt-20 bg-surface py-24 sm:py-32"
+      className="scroll-mt-20 bg-surface py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           id="about-heading"
+          align="center"
           eyebrow={t('aboutEyebrow')}
           title={t('principlesTitle')}
         />
@@ -29,7 +30,7 @@ export function About() {
             </ScrollReveal>
           ))}
         </ol>
-        <ScrollReveal className="mt-16 max-w-2xl">
+        <ScrollReveal className="mx-auto mt-12 max-w-2xl">
           <ServiceStatus />
         </ScrollReveal>
       </div>

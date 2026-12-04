@@ -3,9 +3,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
-import { LanguageSwitcher } from '../../components/LanguageSwitcher.tsx';
-import { navSections, type PublicAction } from './navigation.ts';
-import { SectionLink } from './SectionLink.tsx';
+
+import { type PublicAction } from './navigation.ts';
+import { SectionMenus } from './SectionMenus.tsx';
 
 /**
  * Disclosure menu for screens below 1024 px: a button with aria-expanded controls a panel
@@ -14,8 +14,10 @@ import { SectionLink } from './SectionLink.tsx';
 export function MobileNavigation({
   actions,
   onDark = false,
+  currentSection,
 }: {
   actions: PublicAction[];
+  currentSection: string;
   /** The header is transparent over the navy hero: use a light button. */
   onDark?: boolean;
 }) {
@@ -41,8 +43,16 @@ export function MobileNavigation({
         button.current?.focus();
       }
     };
+    const dismissOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !button.current?.parentElement?.contains(event.target))
+        setOpen(false);
+    };
+    document.addEventListener('pointerdown', dismissOutside);
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   const close = () => setOpen(false);
@@ -57,7 +67,7 @@ export function MobileNavigation({
         onClick={() => setOpen((o) => !o)}
         className={cn(
           'inline-flex size-11 items-center justify-center rounded-full transition-colors',
-          onDark ? 'text-white hover:bg-white/10' : 'text-navy hover:bg-navy-subtle',
+          onDark ? 'bg-white/10 text-white hover:bg-white/20' : 'text-navy hover:bg-navy-subtle',
         )}
       >
         {open ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
@@ -66,22 +76,10 @@ export function MobileNavigation({
       {open && (
         <div
           id={panelId}
-          className="absolute inset-x-0 top-full border-b border-border bg-surface px-5 pt-2 pb-6 shadow-overlay sm:px-8"
+          className="absolute inset-x-3 top-full mt-1 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-surface px-5 pt-2 pb-6 shadow-overlay sm:px-8"
         >
           <nav aria-label={t('nav.label')}>
-            <ul className="divide-y divide-border">
-              {navSections.map(({ section, labelKey }) => (
-                <li key={section}>
-                  <SectionLink
-                    section={section}
-                    onClick={close}
-                    className="flex min-h-14 items-center text-h3 text-navy"
-                  >
-                    {t(labelKey)}
-                  </SectionLink>
-                </li>
-              ))}
-            </ul>
+            <SectionMenus currentSection={currentSection} mobile onNavigate={close} />
           </nav>
           <div className="mt-4 flex flex-col gap-3">
             {actions.map((action) => (
@@ -98,7 +96,6 @@ export function MobileNavigation({
                 {action.label}
               </Link>
             ))}
-            <LanguageSwitcher />
           </div>
         </div>
       )}

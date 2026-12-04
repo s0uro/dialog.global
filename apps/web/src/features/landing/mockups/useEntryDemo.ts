@@ -57,8 +57,7 @@ export function useEntryDemo() {
 
   useEffect(() => {
     if (!inView || reduced) return;
-    // The first run waits for the hero entrance to finish.
-    const start = run === 0 ? 1800 : 500;
+    const start = 350;
     const timers = timeline.map(([at, patch]) =>
       setTimeout(() => setState((s) => ({ ...s, ...patch })), start + at),
     );

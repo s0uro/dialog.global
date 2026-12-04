@@ -7,15 +7,22 @@ export function SectionLink({
   children,
   className,
   onClick,
+  current,
 }: {
   section: string;
   children: ReactNode;
   className?: string;
+  current?: boolean;
   onClick?: () => void;
 }) {
   const { pathname } = useLocation();
   return pathname === '/' ? (
-    <a href={`#${section}`} className={className} onClick={onClick}>
+    <a
+      aria-current={current ? 'location' : undefined}
+      href={`#${section}`}
+      className={className}
+      onClick={onClick}
+    >
       {children}
     </a>
   ) : (

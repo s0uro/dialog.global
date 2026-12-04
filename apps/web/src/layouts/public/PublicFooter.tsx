@@ -78,10 +78,7 @@ export function PublicFooter() {
             </ul>
           </nav>
           <div className="md:col-span-3">
-            {/* SelectField styles assume a light surface; keep it on one. */}
-            <div className="max-w-48 rounded-md bg-surface text-text">
-              <LanguageSwitcher />
-            </div>
+            <LanguageSwitcher />
           </div>
         </div>
         <p className="mt-14 max-w-3xl text-caption leading-relaxed text-white/80">

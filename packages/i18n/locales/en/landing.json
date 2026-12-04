@@ -13,11 +13,23 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
+  "menus": {
+    "toggle": "Explore {{section}}",
+    "overview": "Product overview",
+    "devices": "Web and mobile",
+    "glucose": "Glucose readings",
+    "daily": "Daily tracking",
+    "insights": "Insights",
+    "commitments": "Our commitments",
+    "contact": "Contact",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service"
+  },
   "hero": {
     "eyebrow": "Diabetes management for web and mobile",
     "titleLine1": "Understand your diabetes.",
     "titleLine2": "Take control of your day.",
-    "body": "Your glucose, nutrition and health information — connected in one place. Free, private and available in English and Greek.",
+    "body": "Your glucose, meals and health records in one private journal.",
     "ctaPrimary": "Get started",
     "ctaSecondary": "Explore DIALOG"
   },
