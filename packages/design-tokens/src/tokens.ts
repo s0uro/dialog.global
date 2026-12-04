@@ -1,5 +1,5 @@
 /**
- * GlucoTrack clinical design tokens — the single source of truth for colour, typography,
+ * DIALOG clinical design tokens — the single source of truth for colour, typography,
  * spacing and shape on web and mobile. The CSS custom properties used by Tailwind are generated
  * from this file (`pnpm tokens:generate`); never edit css/tokens.css by hand.
  *
@@ -27,6 +27,14 @@ export const colors = {
   warningText: '#975A16',
   criticalText: '#B84040',
   textMuted: '#52606D',
+  /**
+   * Brand secondary text (#64748B). 4.76:1 on `surface` but only 4.43:1 on `background`, so it
+   * is allowed on white surfaces (cards, sidebar, dialogs) only. On the page background use
+   * `textMuted`. Enforced in contrast.test.ts.
+   */
+  textSecondary: '#64748B',
+  /** Subtle fill for selected navigation items and hovered rows. */
+  navySubtle: '#E8EEF5',
   /** Hover/pressed states for primary actions. */
   navyHover: '#0F2439',
   clinicalBlueHover: '#1F6FAE',
@@ -82,6 +90,25 @@ export const typography = {
   },
 } as const;
 
+/**
+ * Semantic type roles shared by web and mobile. Use roles, not raw sizes, in product UI.
+ * Sizes in rem (mobile × 16 = points). `metric` roles are for glucose values and statistics and
+ * always use tabular numerals.
+ */
+export const textRoles = {
+  display: { size: 2.25, lineHeight: 1.15, weight: 700 },
+  h1: { size: 1.75, lineHeight: 1.2, weight: 700 },
+  h2: { size: 1.25, lineHeight: 1.3, weight: 600 },
+  h3: { size: 1.0625, lineHeight: 1.35, weight: 600 },
+  body: { size: 1, lineHeight: 1.5, weight: 400 },
+  bodySm: { size: 0.875, lineHeight: 1.45, weight: 400 },
+  label: { size: 0.875, lineHeight: 1.3, weight: 500 },
+  caption: { size: 0.75, lineHeight: 1.35, weight: 500 },
+  metric: { size: 2.25, lineHeight: 1.1, weight: 700 },
+  metricSm: { size: 1.5, lineHeight: 1.15, weight: 600 },
+} as const;
+export type TextRole = keyof typeof textRoles;
+
 /** 4-point spacing scale, in px. */
 export const spacing = {
   0: 0,
@@ -117,4 +144,24 @@ export const breakpoints = {
   md: 768,
   lg: 1024,
   xl: 1280,
+  '2xl': 1440,
+} as const;
+
+/** Stacking order (web z-index; mobile uses it for elevation ordering). */
+export const elevation = {
+  base: 0,
+  sticky: 30,
+  drawer: 40,
+  overlay: 50,
+  toast: 60,
+} as const;
+
+/** Fixed component dimensions in px. */
+export const layout = {
+  sidebarWidth: 256,
+  sidebarCollapsedWidth: 72,
+  topbarHeight: 64,
+  contentMaxWidth: 1200,
+  controlHeight: 44,
+  tabBarHeight: 64,
 } as const;

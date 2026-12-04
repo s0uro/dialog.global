@@ -57,7 +57,7 @@ public sealed class FoundationApiTests(PostgresFixture postgres) : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.Contains("api-supported-versions"));
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("GlucoTrack API", body.GetProperty("service").GetString());
+        Assert.Equal("DIALOG API", body.GetProperty("service").GetString());
         Assert.Equal("1.0", body.GetProperty("apiVersion").GetString());
         Assert.Equal(["en", "el"], body.GetProperty("supportedLanguages").EnumerateArray().Select(e => e.GetString()));
         var serverTime = body.GetProperty("serverTimeUtc").GetDateTimeOffset();
@@ -110,7 +110,7 @@ public sealed class FoundationApiTests(PostgresFixture postgres) : IDisposable
 
         var document = await client.GetFromJsonAsync<JsonElement>(new Uri("/openapi/v1.json", UriKind.Relative));
 
-        Assert.Equal("GlucoTrack API", document.GetProperty("info").GetProperty("title").GetString());
+        Assert.Equal("DIALOG API", document.GetProperty("info").GetProperty("title").GetString());
         Assert.True(document.GetProperty("paths").TryGetProperty("/api/v1/system/info", out _));
     }
 

@@ -1,41 +1,53 @@
-# GlucoTrack — Roadmap
+# DIALOG — Roadmap
 
 Status legend: ✅ done (meets Definition of Done) · 🟡 partial · ⬜ not started
 
-## P0 — Foundation (Phase 0/1) — this release (0.1.0)
+Phases follow the DIALOG master brief. Each major phase starts only after product-owner approval.
 
-| Item                                                                                                                                | Status | Notes                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------ |
-| Monorepo (pnpm workspace, .NET solution)                                                                                            | ✅     |                                                                                                        |
-| Web app setup (React 19, Vite 8, Tailwind 4, Router, Query, i18n)                                                                   | ✅     | Landing + 404 + live service status                                                                    |
-| Mobile setup (Expo SDK 58, Expo Router, 5 tabs)                                                                                     | 🟡     | Tabs scaffolded; Home (live status) and Profile (language) functional; others show "not available yet" |
-| ASP.NET Core API (Clean Architecture, versioning, OpenAPI/Swagger, problem details, rate limiting, security headers, health checks) | ✅     |                                                                                                        |
-| Worker host                                                                                                                         | 🟡     | Hosts infrastructure; no jobs until first feature (ADR-0004)                                           |
-| PostgreSQL + Docker Compose (least-privilege roles)                                                                                 | ✅     | No tables yet                                                                                          |
-| Design tokens + web component library                                                                                               | 🟡     | Core components done; DatePicker, Table, Modal, Toast, Sidebar pending                                 |
-| English/Greek localization                                                                                                          | ✅     | Greek copy needs native clinical review                                                                |
-| CI (GitHub Actions)                                                                                                                 | ✅     | Not yet observed running on GitHub                                                                     |
-| Security foundations                                                                                                                | 🟡     | See docs/security/SECURITY.md                                                                          |
-| Authentication                                                                                                                      | ⬜     | Next phase (step 5)                                                                                    |
-| Health profile                                                                                                                      | ⬜     | Step 6                                                                                                 |
+## Phase 0 — Audit and design system ✅
 
-## P0 — Core tracking
+Repository audit (`docs/audit/2026-12-DIALOG-AUDIT.md`), design system
+(`docs/design/DESIGN_SYSTEM.md`), tokens incl. text roles, breakpoints, elevation and layout,
+branding migration plan (`docs/product/BRANDING_MIGRATION.md`).
 
-Dashboard ⬜ · Glucose logging ⬜ · History ⬜ · Unit conversion 🟡 (domain + shared logic done and tested; no persistence/UI yet) · Personal targets ⬜ · Basic analytics ⬜
+## Phase 1 — Application shells 🟡 (awaiting review)
 
-## P1 — Daily management
+| Item                                                                                                        | Status | Notes                                                       |
+| ----------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------- |
+| Web shell: sidebar (collapsible), top bar, drawer on < 1024 px                                              | ✅     | Automated tests + responsive checks 320–1440                |
+| Web components: Dialog, ConfirmDialog, Tabs, Tooltip, DropdownMenu, Table, Skeleton, ErrorState, PageHeader | ✅     | Charts and DatePicker deferred to Phase 3                   |
+| Module pages (honest "planned", phase stated, no data)                                                      | ✅     |                                                             |
+| Mobile shell: five tabs, emphasised Add, planned screens, profile                                           | 🟡     | Jest + Metro bundle verified; not run on a device/simulator |
+| User-facing rebrand to DIALOG                                                                               | ✅     | Identifiers kept deliberately                               |
+| Manual accessibility (VoiceOver, TalkBack, NVDA), device testing                                            | ⬜     | Not possible in the build environment                       |
 
-Food database ⬜ · Nutrition ⬜ · Insulin logs ⬜ · Medication ⬜ · Activity ⬜ · Reports ⬜ · Notifications ⬜
+## Earlier foundation work ✅
 
-## P2 — Advanced
+Monorepo, ASP.NET Core API (Clean Architecture), Worker host, PostgreSQL + Docker Compose with
+least-privilege roles, English/Greek localization, CI workflow (not yet observed running on
+GitHub), security foundations, **authentication** (backend + web; mobile sign-in in Phase 2).
 
-AI assistant ⬜ · Food scanner ⬜ · CGM integrations ⬜ · Doctor sharing ⬜ · Advanced analytics ⬜ · External health integrations ⬜
+## Phase 2 — Profile and preferences ⬜
 
-## Development sequence
+User profile, diabetes profile, glucose unit preference (mg/dL / mmol/L; conversion logic already
+done and tested), personal target ranges, consent records, mobile sign-in.
 
-1. ✅ Inspect repository · 2. ✅ Initialize structure · 3. ✅ Architecture docs · 4. ✅ Database & Docker ·
-2. ✅ Authentication (backend + web; mobile sign-in in step 11) · 6. ⬜ Profiles · 7. ⬜ Glucose · 8. ⬜ Dashboard & analytics · 9. ⬜ Nutrition & medication ·
-3. ⬜ AI · 11. ⬜ Mobile features · 12. ⬜ Integrations · 13. ⬜ Hardening, testing, deployment
+## Phase 3 — Dashboard and glucose ⬜
 
-GitHub issues with labels (`frontend`, `backend`, `database`, `mobile`, `AI`, `security`, `testing`,
-`documentation`) are to be created from this list once the product owner confirms.
+Glucose logging, history with filters, charts against personal targets, dashboard, basic
+analytics (only with sufficient data), food database and meal logging.
+
+## Phase 4 — Daily management ⬜
+
+Insulin and medication records (never dose calculation), activity, reports (PDF/CSV),
+reminders/notifications.
+
+## Phase 5 — Advanced ⬜
+
+AI assistant (with safety controls), food scanner, CGM and health-platform integrations,
+doctor sharing, offline mode, dark mode.
+
+## Open decisions and dependencies
+
+Domain (dialog.cy), mobile identifiers, logo and trademark; MDR Rule 11 assessment and DPIA;
+hosting region; food database licence; AI provider. See the audit, section 10.

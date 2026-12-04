@@ -17,6 +17,7 @@ internal static class IdentityServiceCollectionExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
+        // Identifier, not branding: changing it would invalidate every session, token and email link.
         var dataProtection = services.AddDataProtection().SetApplicationName("GlucoTrack");
         var keysPath = configuration["DataProtection:KeysPath"];
         if (!string.IsNullOrWhiteSpace(keysPath))
@@ -66,6 +67,7 @@ internal static class IdentityServiceCollectionExtensions
 
         services.ConfigureApplicationCookie(cookie =>
         {
+            // Identifier kept from the original name (renaming signs everyone out); see BRANDING_MIGRATION.md.
             cookie.Cookie.Name = "GlucoTrack.Session";
             cookie.Cookie.HttpOnly = true;
             cookie.Cookie.SameSite = SameSiteMode.Strict;

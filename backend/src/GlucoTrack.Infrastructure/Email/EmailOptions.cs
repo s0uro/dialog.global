@@ -7,7 +7,7 @@ public sealed class EmailOptions
 
     public string FromAddress { get; set; } = "no-reply@glucotrack.local";
 
-    public string FromName { get; set; } = "GlucoTrack";
+    public string FromName { get; set; } = "DIALOG";
 
     public SmtpOptions Smtp { get; set; } = new();
 }

@@ -1,5 +1,5 @@
 /**
- * Types shared across GlucoTrack clients. String values match the API's JSON serialization
+ * Types shared across DIALOG clients. String values match the API's JSON serialization
  * (camelCase enum names). When the OpenAPI document grows, these will be complemented by types
  * generated from it (see docs/api/API_SPEC.md).
  */

@@ -1,5 +1,5 @@
 {
-  "network": "We couldn't reach GlucoTrack. Check your connection and try again.",
+  "network": "We couldn't reach DIALOG. Check your connection and try again.",
   "rateLimited": "Too many requests. Please wait a moment and try again.",
   "unexpected": "An unexpected error occurred. Please try again.",
   "notFound": {

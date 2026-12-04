@@ -1,4 +1,7 @@
-# GlucoTrack — UI/UX Guidelines
+# DIALOG — UI/UX Guidelines
+
+> The full, current reference is [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (tokens, text roles,
+> responsive rules, components, states, testing). This page keeps the core rules.
 
 Style: professional clinical. Calm, legible, predictable. No decorative gradients or
 attention-seeking animation.
@@ -31,7 +34,7 @@ Measured against WCAG 2.2 AA:
 
 All three pass 3:1 for icons, borders and chart marks. **For text use the `*Text` variants:**
 `clinicalBlueText #1F6FAE`, `tealText #12756F`, `warningText #975A16`, `criticalText #B84040`,
-`textMuted #52606D`. `packages/design-tokens/src/contrast.test.ts` fails the build if any
+`textMuted #52606D`. `textSecondary #64748B` is allowed on white surfaces only (4.43:1 on the page background fails AA). `packages/design-tokens/src/contrast.test.ts` fails the build if any
 documented pair drops below its threshold. Teal must not be used as a white-text button fill.
 
 ## Never rely on colour alone
@@ -48,9 +51,10 @@ One `h1` per page, sequential headings. **Measurements and statistics use tabula
 
 ## Components (web: `apps/web/src/components/ui`)
 
-Button (primary/secondary/danger/ghost, loading state), TextField, SelectField, Card, Alert,
-Badge, Spinner, EmptyState, LanguageSwitcher. Planned: DatePicker, Table, Modal/Dialog, Toast,
-Sidebar, chart wrappers (Recharts) with text alternatives.
+Button (primary/secondary/danger/ghost, loading state), TextField, PasswordField, SelectField,
+Checkbox, Card, Alert, Badge, Spinner, Skeleton/LoadingState, EmptyState, ErrorState, Dialog,
+ConfirmDialog, DropdownMenu, Tabs, Tooltip, Table, PageHeader, LanguageSwitcher; shell: AppShell,
+Sidebar, Topbar. Planned: DatePicker, Toast, chart wrappers (Recharts) with text alternatives.
 
 Rules:
 

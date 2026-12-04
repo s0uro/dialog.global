@@ -1,4 +1,4 @@
-import { colors, radii, shadows, typography } from './tokens.ts';
+import { breakpoints, colors, radii, shadows, textRoles, typography } from './tokens.ts';
 
 function kebab(value: string): string {
   return value.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -24,6 +24,16 @@ export function buildThemeCss(): string {
   }
   for (const [name, value] of Object.entries(shadows)) {
     lines.push(`  --shadow-${name}: ${value};`);
+  }
+  // Semantic type roles → `text-h1`, `text-metric`, … (size, line height and weight together).
+  for (const [name, role] of Object.entries(textRoles)) {
+    const key = kebab(name);
+    lines.push(`  --text-${key}: ${role.size}rem;`);
+    lines.push(`  --text-${key}--line-height: ${role.lineHeight};`);
+    lines.push(`  --text-${key}--font-weight: ${role.weight};`);
+  }
+  for (const [name, px] of Object.entries(breakpoints)) {
+    lines.push(`  --breakpoint-${name}: ${px / 16}rem;`);
   }
   lines.push('}', '');
   return lines.join('\n');

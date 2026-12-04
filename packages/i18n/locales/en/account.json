@@ -9,7 +9,7 @@
     "greetingNoName": "Welcome",
     "intro": "Your account is ready.",
     "nextTitle": "What's next",
-    "nextBody": "Glucose tracking, your health profile and targets are the next parts of GlucoTrack being built. Until they are released, nothing is recorded or shown here.",
+    "nextBody": "Glucose tracking, your health profile and targets are the next parts of DIALOG being built. Until they are released, nothing is recorded or shown here.",
     "securityTitle": "Protect your account",
     "securityBody": "Turn on two-step verification so a password alone isn't enough to sign in.",
     "securityAction": "Set up two-step verification",
@@ -33,13 +33,13 @@
     },
     "mfa": {
       "title": "Two-step verification",
-      "description": "After your password, GlucoTrack also asks for a code from an authenticator app on your phone.",
+      "description": "After your password, DIALOG also asks for a code from an authenticator app on your phone.",
       "statusOn": "On",
       "statusOff": "Off",
       "enable": "Turn on",
       "setupTitle": "Set up your authenticator app",
       "step1": "1. Scan this QR code with an authenticator app (for example Google Authenticator, Microsoft Authenticator or 1Password).",
-      "qrAlt": "QR code for adding GlucoTrack to an authenticator app",
+      "qrAlt": "QR code for adding DIALOG to an authenticator app",
       "manualKey": "Can't scan it? Enter this key:",
       "step2": "2. Enter the 6-digit code the app shows.",
       "code": "Verification code",
@@ -63,7 +63,7 @@
     },
     "sessions": {
       "title": "Signed-in devices",
-      "body": "Sign out of GlucoTrack on every browser and phone, including this one.",
+      "body": "Sign out of DIALOG on every browser and phone, including this one.",
       "signOutEverywhere": "Sign out everywhere"
     },
     "delete": {

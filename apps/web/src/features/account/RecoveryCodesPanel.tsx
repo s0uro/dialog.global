@@ -16,7 +16,7 @@ export function RecoveryCodesPanel({ codes, onDone }: { codes: string[]; onDone:
 
   const download = () => {
     const url = URL.createObjectURL(
-      new Blob([`GlucoTrack recovery codes\n\n${text}\n`], { type: 'text/plain' }),
+      new Blob([`DIALOG recovery codes\n\n${text}\n`], { type: 'text/plain' }),
     );
     const link = document.createElement('a');
     link.href = url;

@@ -1,5 +1,5 @@
 {
-  "appName": "GlucoTrack",
+  "appName": "DIALOG",
   "tagline": "Understand your glucose. Understand your health.",
   "actions": {
     "retry": "Try again",
@@ -19,5 +19,5 @@
     "el": "Ελληνικά"
   },
   "skipToContent": "Skip to main content",
-  "medicalDisclaimer": "GlucoTrack helps you record and understand your own health information. It does not diagnose, prescribe or calculate insulin doses, and it does not replace advice from your healthcare team. In an emergency, contact your local emergency number."
+  "medicalDisclaimer": "DIALOG helps you record and understand your own health information. It does not diagnose, prescribe or calculate insulin doses, and it does not replace advice from your healthcare team. In an emergency, contact your local emergency number."
 }

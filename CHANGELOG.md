@@ -6,6 +6,19 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- DIALOG Phase 0: repository audit, design system documentation, branding migration plan; tokens
+  gain `textSecondary` (white surfaces only — 4.43:1 on the page background, tested),
+  `navySubtle`, shared text roles, a 1440 px breakpoint, elevation and layout tokens.
+- DIALOG Phase 1 web shell: collapsible sidebar (remembered), top bar with page title, date,
+  notifications (honest empty state), language and account menu; navigation drawer below 1024 px;
+  skip link; Overview page; honest module pages (Glucose, Nutrition, Insulin & Medication,
+  Activity, Reports, AI Assistant) stating their phase with no data or inputs.
+- Web components: Dialog (native `<dialog>`), ConfirmDialog, DropdownMenu, Tabs, Tooltip, Table,
+  Skeleton/LoadingState, ErrorState, PageHeader. 22 new web tests incl. axe scans of app routes
+  in English and Greek.
+- DIALOG Phase 1 mobile shell: emphasised Add tab listing quick actions with their phase,
+  Home with honest empty state, planned Glucose/Nutrition screens, grouped Profile; components
+  AppText, EmptyState, ListRow, Section, PhaseBadge; Button gains danger/ghost and loading.
 - Authentication backend (step 5): registration with email confirmation, cookie sign-in (web) and
   access/refresh tokens (mobile), password reset, change password, sign out everywhere, TOTP MFA
   with recovery codes, account deletion, security audit log, stricter auth rate limit.
@@ -23,6 +36,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- User-facing brand renamed GlucoTrack → DIALOG (web, mobile display name, emails, API title,
+  authenticator issuer). Internal identifiers are unchanged; see `docs/product/BRANDING_MIGRATION.md`.
 - The public header shows "Sign in" / "Create account" (or "Open GlucoTrack" when signed in);
   on phones only "Sign in", so the header never overflows at 375 px.
 - The API client looks up `fetch` per request and treats empty 200/202 bodies as no content.

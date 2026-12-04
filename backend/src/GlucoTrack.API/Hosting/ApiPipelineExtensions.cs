@@ -31,7 +31,7 @@ internal static class ApiPipelineExtensions
             {
                 ui.SwaggerEndpoint("/openapi/v1.json", "GlucoTrack API v1");
                 ui.RoutePrefix = "swagger";
-                ui.DocumentTitle = "GlucoTrack API";
+                ui.DocumentTitle = "DIALOG API";
             });
         }
 

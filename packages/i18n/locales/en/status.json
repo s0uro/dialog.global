@@ -1,8 +1,8 @@
 {
   "title": "Service status",
-  "checking": "Checking connection to the GlucoTrack service…",
-  "online": "Connected to the GlucoTrack service",
-  "offline": "The GlucoTrack service cannot be reached right now.",
+  "checking": "Checking connection to the DIALOG service…",
+  "online": "Connected to the DIALOG service",
+  "offline": "The DIALOG service cannot be reached right now.",
   "details": "API version {{apiVersion}} · build {{version}}",
   "serverTime": "Server time: {{time}}"
 }

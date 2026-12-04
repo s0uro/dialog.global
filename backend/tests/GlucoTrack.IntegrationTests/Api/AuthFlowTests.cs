@@ -105,7 +105,7 @@ public sealed partial class AuthFlowTests(PostgresFixture postgres) : IDisposabl
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(U("/api/v1/users/me"))).StatusCode);
 
         // The confirmation email was written in the user's language.
-        Assert.Contains("GlucoTrack", _factory.Emails.To(email)[0].Subject, StringComparison.Ordinal);
+        Assert.Contains("DIALOG", _factory.Emails.To(email)[0].Subject, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -272,7 +272,7 @@ public sealed partial class AuthFlowTests(PostgresFixture postgres) : IDisposabl
 
         var setup = await Json(await client.PostAsync(U("/api/v1/users/me/mfa/authenticator"), null));
         var key = setup.GetProperty("sharedKey").GetString()!;
-        Assert.StartsWith("otpauth://totp/GlucoTrack:", setup.GetProperty("authenticatorUri").GetString(), StringComparison.Ordinal);
+        Assert.StartsWith("otpauth://totp/DIALOG:", setup.GetProperty("authenticatorUri").GetString(), StringComparison.Ordinal);
 
         var badEnable = await client.PostAsJsonAsync(U("/api/v1/users/me/mfa/enable"), new { code = "000000" == Totp.Code(key) ? "111111" : "000000" });
         Assert.Equal("auth.invalid_two_factor_code", await ProblemCode(badEnable));

@@ -75,7 +75,7 @@ export function createApiClient(options: ApiClientOptions) {
       if (init.signal?.aborted) {
         throw error;
       }
-      throw new NetworkError('The GlucoTrack service could not be reached.', { cause: error });
+      throw new NetworkError('The DIALOG service could not be reached.', { cause: error });
     }
 
     if (!response.ok) {

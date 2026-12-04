@@ -24,6 +24,9 @@ public sealed class UsersController(
 {
     private const int RecoveryCodeCount = 10;
 
+    /// <summary>Label shown in authenticator apps (display name only, not an identifier).</summary>
+    private const string AuthenticatorIssuer = "DIALOG";
+
     [HttpGet]
     [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -104,7 +107,7 @@ public sealed class UsersController(
         var uri = string.Format(
             CultureInfo.InvariantCulture,
             "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6",
-            urlEncoder.Encode("GlucoTrack"),
+            urlEncoder.Encode(AuthenticatorIssuer),
             urlEncoder.Encode(user.Email ?? string.Empty),
             key);
         return Ok(new AuthenticatorSetupResponse(FormatKey(key), uri));

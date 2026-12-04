@@ -7,12 +7,12 @@ function jsonResponse(status: number, body: unknown, contentType = 'application/
 
 describe('createApiClient', () => {
   it('calls the versioned endpoint and parses JSON', async () => {
-    const fetch = vi.fn().mockResolvedValue(jsonResponse(200, { service: 'GlucoTrack API' }));
+    const fetch = vi.fn().mockResolvedValue(jsonResponse(200, { service: 'DIALOG API' }));
     const client = createApiClient({ baseUrl: 'https://api.test/', fetch });
 
     const info = await client.system.getInfo();
 
-    expect(info.service).toBe('GlucoTrack API');
+    expect(info.service).toBe('DIALOG API');
     expect(fetch).toHaveBeenCalledOnce();
     expect(fetch.mock.calls[0]?.[0]).toBe('https://api.test/api/v1/system/info');
   });

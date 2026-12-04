@@ -1,9 +1,9 @@
 {
   "heroTitle": "Your diabetes information, in one clear place",
-  "heroBody": "GlucoTrack is a free platform for people living with type 1, type 2, gestational and other types of diabetes to record and understand glucose readings, meals, medication, insulin and activity — on the web and on mobile.",
+  "heroBody": "DIALOG is a free platform for people living with type 1, type 2, gestational and other types of diabetes to record and understand glucose readings, meals, medication, insulin and activity — on the web and on mobile.",
   "developmentNotice": {
     "title": "In early development",
-    "body": "GlucoTrack is not yet available for personal use. The list below shows what we are building and what is ready today."
+    "body": "DIALOG is not yet available for personal use. The list below shows what we are building and what is ready today."
   },
   "principlesTitle": "Our commitments",
   "principles": {
@@ -17,7 +17,7 @@
     },
     "safety": {
       "title": "Safety first",
-      "body": "GlucoTrack records and explains your data. It never calculates insulin doses or recommends treatment changes."
+      "body": "DIALOG records and explains your data. It never calculates insulin doses or recommends treatment changes."
     }
   },
   "modulesTitle": "What we are building",
@@ -59,7 +59,7 @@
     "platforms": "Web and mobile"
   },
   "how": {
-    "title": "How GlucoTrack will work",
+    "title": "How DIALOG will work",
     "subtitle": "Three simple steps, designed around your daily routine.",
     "record": {
       "title": "Record",
@@ -75,6 +75,6 @@
     }
   },
   "footer": {
-    "rights": "© {{year}} GlucoTrack. All rights reserved."
+    "rights": "© {{year}} DIALOG. All rights reserved."
   }
 }

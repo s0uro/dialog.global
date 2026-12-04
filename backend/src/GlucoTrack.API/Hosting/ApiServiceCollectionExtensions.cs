@@ -45,7 +45,7 @@ internal static class ApiServiceCollectionExtensions
         {
             document.Info = new OpenApiInfo
             {
-                Title = "GlucoTrack API",
+                Title = "DIALOG API",
                 Version = context.DocumentName,
                 Description =
                     "GlucoTrack diabetes self-management API. Records are user-owned; ownership is always " +

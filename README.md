@@ -1,15 +1,20 @@
-# GlucoTrack
+# DIALOG
 
 > Understand your glucose. Understand your health.
 
-GlucoTrack is a free, bilingual (English/Greek) diabetes self-management platform for web and
+DIALOG (working domain: dialog.cy — not yet confirmed) is a free, bilingual (English/Greek) diabetes self-management platform for web and
 mobile, for people living with type 1, type 2, gestational and other types of diabetes.
 
-**Status: foundation (0.1.0).** The platform skeleton (backend, web, mobile, database, design
-system, localization, CI) is in place and tested. **No health-tracking features are available
-yet**; see [ROADMAP](docs/product/ROADMAP.md).
+**Status: Phase 1 (application shells).** Accounts and security (registration, email
+confirmation, sign-in, two-step verification, password reset, account deletion) work on the web.
+The web and mobile application shells, design system and component library are in place.
+**No health-tracking features are available yet**: module pages state the phase in which each
+arrives; see [ROADMAP](docs/product/ROADMAP.md).
 
-> GlucoTrack does not diagnose, prescribe or calculate insulin doses and does not replace
+Internal identifiers (namespaces, package names, database, bundle ID, cookie names) still use
+`glucotrack` on purpose; see [BRANDING_MIGRATION](docs/product/BRANDING_MIGRATION.md).
+
+> DIALOG does not diagnose, prescribe or calculate insulin doses and does not replace
 > professional medical advice.
 
 ## Stack

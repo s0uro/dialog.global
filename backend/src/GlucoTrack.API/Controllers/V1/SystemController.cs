@@ -23,7 +23,7 @@ public sealed class SystemController(TimeProvider timeProvider) : ControllerBase
     [ProducesResponseType<SystemInfoResponse>(StatusCodes.Status200OK)]
     public ActionResult<SystemInfoResponse> GetInfo() =>
         Ok(new SystemInfoResponse(
-            Service: "GlucoTrack API",
+            Service: "DIALOG API",
             Version: BuildVersion,
             ApiVersion: "1.0",
             ServerTimeUtc: timeProvider.GetUtcNow(),

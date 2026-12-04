@@ -1,0 +1,137 @@
+{
+  "nav": {
+    "label": "Main navigation",
+    "overview": "Overview",
+    "glucose": "Glucose",
+    "nutrition": "Nutrition",
+    "medication": "Insulin & Medication",
+    "activity": "Activity",
+    "reports": "Reports",
+    "assistant": "AI Assistant",
+    "settings": "Settings",
+    "planned": "Planned"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "menuTitle": "Navigation"
+  },
+  "topbar": {
+    "notifications": "Notifications",
+    "noNotificationsTitle": "No notifications",
+    "noNotificationsBody": "Reminders will appear here once medication tracking and reminders are available (Phase 4).",
+    "userMenu": "Account menu",
+    "signedInAs": "Signed in as"
+  },
+  "phase": {
+    "available": "Available",
+    "phase2": "Planned · Phase 2",
+    "phase3": "Planned · Phase 3",
+    "phase4": "Planned · Phase 4",
+    "phase5": "Planned · Phase 5"
+  },
+  "overview": {
+    "title": "Overview",
+    "greeting": "Good to see you, {{name}}",
+    "greetingNoName": "Good to see you",
+    "context": "DIALOG is being built in phases. Your account and security settings work today; tracking modules are listed below with the phase in which each one arrives.",
+    "modulesTitle": "Your DIALOG",
+    "modulesBody": "Nothing is recorded or calculated in a module until it is released. DIALOG never shows sample data as yours.",
+    "open": "Open {{module}}",
+    "accountTitle": "Account and security",
+    "accountBody": "Manage your password, two-step verification and account.",
+    "accountAction": "Go to settings"
+  },
+  "module": {
+    "notYet": "Not available yet",
+    "nothingRecorded": "Nothing is recorded here yet. When this module is released, only information you enter or connect will appear — never sample data.",
+    "willInclude": "What this module will include",
+    "safety": "Safety"
+  },
+  "modules": {
+    "glucose": {
+      "description": "Record and review glucose readings with their source, time and context.",
+      "features": [
+        "Manual readings in mg/dL or mmol/L, with date, time, context and notes",
+        "History with filters and date ranges, edit and delete with confirmation",
+        "Daily, weekly and monthly charts against your own target range",
+        "Manual and imported (CGM) readings always labelled by source"
+      ]
+    },
+    "nutrition": {
+      "description": "Track meals and carbohydrates with a licensed food database.",
+      "features": [
+        "Food search with serving sizes and portion adjustment",
+        "Carbohydrates, sugars, fibre, protein, fat and calories where the data exists",
+        "Breakfast, lunch, dinner, snacks, favourites and saved meals",
+        "Daily nutrition totals"
+      ]
+    },
+    "medication": {
+      "description": "Keep a record of insulin and other medication as you take it.",
+      "features": [
+        "Insulin records: type, units, time, injection site and notes",
+        "Medications with the details your prescriber gave you, schedules and reminders",
+        "Active and inactive medication history"
+      ],
+      "safety": "DIALOG records what you enter. It never calculates or recommends insulin doses and never suggests changes to prescribed treatment."
+    },
+    "activity": {
+      "description": "Record exercise, steps and weight alongside your other data.",
+      "features": [
+        "Exercise records with type and duration",
+        "Steps entered manually or from connected services where supported",
+        "Optional weight records"
+      ]
+    },
+    "reports": {
+      "description": "Summaries you can review and share with your healthcare team.",
+      "features": [
+        "Daily, weekly and monthly reports",
+        "PDF and CSV export",
+        "Every figure states which records it was calculated from",
+        "Insufficient data is shown as insufficient, never as a conclusion"
+      ]
+    },
+    "assistant": {
+      "description": "Help understanding your own records and preparing questions for your care team.",
+      "features": [
+        "Plain-language summaries of your recorded data",
+        "General diabetes information with references",
+        "Help preparing questions for appointments"
+      ],
+      "safety": "The assistant will not diagnose, prescribe, recommend treatment changes or calculate insulin doses, and it does not replace your healthcare team."
+    }
+  },
+  "mobile": {
+    "home": {
+      "title": "Welcome to DIALOG",
+      "intro": "DIALOG is being built in phases. This screen shows what works on this device today.",
+      "todayTitle": "Today",
+      "todayEmpty": "Nothing recorded yet",
+      "todayBody": "Glucose readings, meals and medication you record will be summarised here once those modules are released. DIALOG never shows sample data as yours.",
+      "signInTitle": "Mobile sign-in arrives in Phase 2",
+      "signInBody": "For now, create and manage your account on the DIALOG website. Signing in on this app comes in the next phase."
+    },
+    "add": {
+      "title": "Add a record",
+      "intro": "Quick actions for everything you will record in DIALOG. Each becomes available with its module; none of them records anything yet.",
+      "glucose": "Glucose reading",
+      "meal": "Meal",
+      "insulin": "Insulin",
+      "medication": "Medication",
+      "activity": "Activity"
+    },
+    "profile": {
+      "account": "Account",
+      "signIn": "Sign in",
+      "preferences": "Preferences",
+      "units": "Glucose units",
+      "diabetesProfile": "Diabetes profile",
+      "reminders": "Reminders",
+      "about": "About"
+    }
+  }
+}

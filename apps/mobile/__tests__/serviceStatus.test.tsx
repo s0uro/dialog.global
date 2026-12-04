@@ -21,7 +21,7 @@ describe('ServiceStatus (mobile)', () => {
 
   it('renders details returned by the API', async () => {
     jest.spyOn(api.system, 'getInfo').mockResolvedValue({
-      service: 'GlucoTrack API',
+      service: 'DIALOG API',
       version: '1.2.3',
       apiVersion: '1.0',
       serverTimeUtc: '2026-12-03T10:00:00Z',
@@ -29,7 +29,7 @@ describe('ServiceStatus (mobile)', () => {
     });
     await renderStatus();
 
-    expect(await screen.findByText('Connected to the GlucoTrack service')).toBeOnTheScreen();
+    expect(await screen.findByText('Connected to the DIALOG service')).toBeOnTheScreen();
     expect(screen.getByText('API version 1.0 · build 1.2.3')).toBeOnTheScreen();
   });
 
@@ -38,7 +38,7 @@ describe('ServiceStatus (mobile)', () => {
     await renderStatus();
 
     expect(
-      await screen.findByText('The GlucoTrack service cannot be reached right now.'),
+      await screen.findByText('The DIALOG service cannot be reached right now.'),
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
   });

@@ -7,7 +7,7 @@ import { renderWithProviders } from '../../test/render.tsx';
 import { ServiceStatus } from './ServiceStatus.tsx';
 
 const info = {
-  service: 'GlucoTrack API',
+  service: 'DIALOG API',
   version: '1.2.3',
   apiVersion: '1.0',
   serverTimeUtc: '2026-12-03T10:00:00Z',
@@ -19,7 +19,7 @@ describe('ServiceStatus', () => {
     vi.spyOn(api.system, 'getInfo').mockResolvedValue(info);
     renderWithProviders(<ServiceStatus />);
 
-    expect(await screen.findByText('Connected to the GlucoTrack service')).toBeInTheDocument();
+    expect(await screen.findByText('Connected to the DIALOG service')).toBeInTheDocument();
     expect(screen.getByText('API version 1.0 · build 1.2.3')).toBeInTheDocument();
   });
 
@@ -31,10 +31,10 @@ describe('ServiceStatus', () => {
     renderWithProviders(<ServiceStatus />);
 
     expect(
-      await screen.findByText('The GlucoTrack service cannot be reached right now.'),
+      await screen.findByText('The DIALOG service cannot be reached right now.'),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Connected to the GlucoTrack service')).toBeInTheDocument();
+    expect(await screen.findByText('Connected to the DIALOG service')).toBeInTheDocument();
     expect(getInfo).toHaveBeenCalledTimes(2);
   });
 
@@ -42,6 +42,6 @@ describe('ServiceStatus', () => {
     vi.spyOn(api.system, 'getInfo').mockResolvedValue(info);
     renderWithProviders(<ServiceStatus />, { language: 'el' });
 
-    expect(await screen.findByText('Συνδέθηκε με την υπηρεσία GlucoTrack')).toBeInTheDocument();
+    expect(await screen.findByText('Συνδέθηκε με την υπηρεσία DIALOG')).toBeInTheDocument();
   });
 });

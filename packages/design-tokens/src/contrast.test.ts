@@ -50,6 +50,25 @@ describe('text colours meet WCAG 2.2 AA (4.5:1) on every surface', () => {
   );
 });
 
+describe('textSecondary', () => {
+  it('meets 4.5:1 on white surfaces, where it may be used', () => {
+    expect(contrastRatio(colors.textSecondary, colors.surface)).toBeGreaterThanOrEqual(
+      WCAG_AA.normalText,
+    );
+  });
+  it('does NOT meet 4.5:1 on the page background (use textMuted there)', () => {
+    expect(contrastRatio(colors.textSecondary, colors.background)).toBeLessThan(WCAG_AA.normalText);
+  });
+});
+
+describe('navigation', () => {
+  it('selected nav text is readable on the selected fill', () => {
+    expect(contrastRatio(colors.navy, colors.navySubtle)).toBeGreaterThanOrEqual(
+      WCAG_AA.normalText,
+    );
+  });
+});
+
 describe('white text on filled buttons meets 4.5:1', () => {
   it.each(['navy', 'navyHover', 'clinicalBlue', 'clinicalBlueHover', 'critical'] as const)(
     '%s',
