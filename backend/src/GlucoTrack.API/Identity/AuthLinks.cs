@@ -28,6 +28,9 @@ public sealed class AuthLinks(IConfiguration configuration)
     public Uri ResetPassword(string email, string token) =>
         Build("reset-password", new Dictionary<string, string?> { ["email"] = email, ["code"] = EncodeToken(token) });
 
+    public Uri GuardianConsent(Guid userId, string token) =>
+        Build("guardian-consent", new Dictionary<string, string?> { ["userId"] = userId.ToString(), ["code"] = EncodeToken(token) });
+
     public Uri ForgotPassword() => new(BaseUrl, "forgot-password");
 
     public Uri SignIn() => new(BaseUrl, "login");

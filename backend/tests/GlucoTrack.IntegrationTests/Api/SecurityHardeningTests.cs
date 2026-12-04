@@ -162,6 +162,24 @@ public sealed partial class SecurityHardeningTests(PostgresFixture postgres)
         Assert.Equal([HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.TooManyRequests], statuses);
     }
 
+    // SEC-003: account emails are sent after the response, so timing does not reveal accounts.
+    [Fact]
+    public async Task Account_emails_are_delivered_in_the_background()
+    {
+        using var factory = new GlucoTrackApiFactory(postgres.ConnectionString, settings: new Dictionary<string, string?> { ["Email:SendInline"] = "false" });
+        using var client = factory.CreateClient();
+        var email = NewEmail();
+        Assert.Equal(HttpStatusCode.Accepted, (await client.PostAsJsonAsync(U("/api/v1/auth/register"), new { email, password = Password, preferredLanguage = "en" })).StatusCode);
+
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (factory.Emails.To(email).Count == 0 && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(50);
+        }
+
+        Assert.Single(factory.Emails.To(email));
+    }
+
     [GeneratedRegex(@"https://app\.example\.test/\S+")]
     private static partial Regex LinkPattern();
 }

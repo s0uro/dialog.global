@@ -11,6 +11,7 @@ import type {
   RecordConsentInput,
   SaveMealInput,
   UpdateHealthProfileInput,
+  UpdateProfileInput,
   GlucoseReading,
   GlucoseStatistics,
   MeasurementContext,
@@ -183,6 +184,16 @@ export function createApiClient(options: ApiClientOptions) {
       logoutEverywhere: () => request<void>('/auth/logout-everywhere', { method: 'POST' }),
       forgotPassword: (email: string) =>
         request<void>('/auth/forgot-password', { method: 'POST', body: { email } }),
+      /** A parent or guardian approves a child's account (code from their email). */
+      guardianConsent: (userId: string, code: string) =>
+        request<void>('/auth/guardian-consent', { method: 'POST', body: { userId, code } }),
+      /** Always 202; sends the guardian email again if the child's account still awaits approval. */
+      resendGuardianConsent: (email: string) =>
+        request<void>('/auth/resend-guardian-consent', { method: 'POST', body: { email } }),
+      usernameAvailable: (username: string, signal?: AbortSignal) =>
+        request<{ available: boolean }>(`/auth/username-available${toQuery({ username })}`, {
+          signal,
+        }),
       resetPassword: (email: string, code: string, newPassword: string) =>
         request<void>('/auth/reset-password', {
           method: 'POST',
@@ -191,6 +202,8 @@ export function createApiClient(options: ApiClientOptions) {
     },
     account: {
       me: (signal?: AbortSignal) => request<CurrentUser>('/users/me', { signal }),
+      updateProfile: (input: UpdateProfileInput) =>
+        request<CurrentUser>('/users/me/profile', { method: 'PUT', body: input }),
       changePassword: (currentPassword: string, newPassword: string) =>
         request<void>('/users/me/password', {
           method: 'PUT',

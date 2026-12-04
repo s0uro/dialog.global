@@ -30,6 +30,31 @@ until the old key expires (90 days) or revoke it, which signs everyone out once.
 Rotation: add the new certificate, keep the old one until keys encrypted with it have expired
 (supporting several decryption certificates needs a small code change — tracked in the plan).
 
+### On Windows (no OpenSSL needed)
+
+Run in Windows PowerShell (no administrator rights). It writes `certificate.txt`, `password.txt`
+and `dialog-dp.pfx` to a `dialog-key` folder on the desktop and removes the certificate from the
+Windows store. Paste the two text files into Render as `DataProtection__KeyEncryptionCertificate`
+and `DataProtection__KeyEncryptionCertificatePassword`, keep the `.pfx` offline, delete the text files.
+
+```powershell
+$dir = Join-Path ([Environment]::GetFolderPath('Desktop')) 'dialog-key'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$bytes = New-Object byte[] 24
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$pwText = [Convert]::ToBase64String($bytes)
+$pw = ConvertTo-SecureString $pwText -AsPlainText -Force
+$cert = New-SelfSignedCertificate -Subject 'CN=DIALOG Data Protection' -CertStoreLocation 'Cert:\CurrentUser\My' -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 -KeyExportPolicy Exportable -KeyUsage KeyEncipherment,DataEncipherment -NotAfter (Get-Date).AddYears(3)
+$pfx = Join-Path $dir 'dialog-dp.pfx'
+Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $pw -CryptoAlgorithmOption AES256_SHA256 | Out-Null
+Remove-Item -Path ("Cert:\CurrentUser\My\" + $cert.Thumbprint) -DeleteKey
+[Convert]::ToBase64String([IO.File]::ReadAllBytes($pfx)) | Set-Content -NoNewline (Join-Path $dir 'certificate.txt')
+$pwText | Set-Content -NoNewline (Join-Path $dir 'password.txt')
+Write-Host "OK - files are in $dir"
+```
+
+Status: set on the live demo on 2026-12-04 (expires after 3 years; rotate before then).
+
 ## Rotation procedure (any leaked secret)
 
 1. Create the new secret at the provider (Neon role password reset, new Brevo key).

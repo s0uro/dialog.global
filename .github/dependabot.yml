@@ -1,11 +1,25 @@
 # Weekly, grouped update pull requests. Updates are never merged automatically: CI and a human
-# review decide.
+# review decide. The cooldown keeps brand-new releases out for a few days (supply-chain safety);
+# pnpm also refuses packages younger than its minimum release age, so a lockfile that pins a
+# days-old version makes the npm job fail until that version matures.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    ignore:
+      # React, React DOM and React Native are pinned to the versions the current Expo SDK
+      # supports; they move together with an Expo SDK upgrade, never on their own.
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-native
+      - dependency-name: react-test-renderer
+      - dependency-name: '@types/react'
+      - dependency-name: '@types/react-dom'
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
@@ -13,6 +27,14 @@ updates:
     directory: /backend
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    ignore:
+      # .NET packages follow the .NET major version the app targets (net10.0).
+      - dependency-name: 'Microsoft.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'System.*'
+        update-types: ['version-update:semver-major']
     groups:
       nuget-minor-and-patch:
         update-types: [minor, patch]
@@ -22,3 +44,9 @@ updates:
   - package-ecosystem: docker
     directory: /infrastructure/docker
     schedule: { interval: weekly }
+    ignore:
+      # Base images follow the runtime majors the code targets (.NET 10, Node 22 LTS).
+      - dependency-name: 'dotnet/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: node
+        update-types: ['version-update:semver-major']

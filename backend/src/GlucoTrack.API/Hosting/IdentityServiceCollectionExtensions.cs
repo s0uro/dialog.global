@@ -53,11 +53,20 @@ internal static class IdentityServiceCollectionExtensions
 
                 options.User.RequireUniqueEmail = true;
                 options.SignIn.RequireConfirmedEmail = true;
+                // Consults GuardianAwareUserConfirmation (email confirmed and, for children, guardian approval).
+                options.SignIn.RequireConfirmedAccount = true;
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddSignInManager()
             .AddDefaultTokenProviders()
+            .AddPasswordValidator<StrongPasswordValidator>()
             .AddGlucoTrackIdentityStores();
+
+        var registration = configuration.GetSection(GlucoTrack.Application.Identity.RegistrationOptions.SectionName)
+            .Get<GlucoTrack.Application.Identity.RegistrationOptions>() ?? new();
+        services.AddSingleton(registration);
+        services.AddScoped<GuardianAwareUserConfirmation>();
+        services.AddScoped<IUserConfirmation<ApplicationUser>>(sp => sp.GetRequiredService<GuardianAwareUserConfirmation>());
 
         services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(24));
         services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(5));

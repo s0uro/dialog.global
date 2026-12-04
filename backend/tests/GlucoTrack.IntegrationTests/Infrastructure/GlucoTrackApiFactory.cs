@@ -24,6 +24,8 @@ public sealed class GlucoTrackApiFactory(
         builder.UseSetting("RateLimiting:PermitsPerMinute", "1000");
         builder.UseSetting("RateLimiting:AuthPermitsPerMinute", "1000");
         builder.UseSetting("App:PublicWebBaseUrl", "https://app.example.test");
+        // Deterministic tests: send in the request. Background delivery has its own test.
+        builder.UseSetting("Email:SendInline", "true");
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
             builder.UseSetting(key, value);

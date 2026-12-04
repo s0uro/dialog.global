@@ -13,4 +13,6 @@ public static class ProblemCodes
     public const string InvalidPassword = "auth.invalid_password";
     public const string MfaAlreadyEnabled = "auth.mfa_already_enabled";
     public const string MfaNotEnabled = "auth.mfa_not_enabled";
+    public const string GuardianConsentRequired = "auth.guardian_consent_required";
+    public const string UsernameTaken = "auth.username_taken";
 }

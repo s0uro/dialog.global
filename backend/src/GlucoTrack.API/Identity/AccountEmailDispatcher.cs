@@ -12,6 +12,8 @@ public sealed partial class AccountEmailDispatcher(
     IAccountEmailComposer composer,
     IEmailSender sender,
     RecipientEmailThrottle throttle,
+    AccountEmailOutbox queue,
+    IConfiguration configuration,
     ILogger<AccountEmailDispatcher> logger)
 {
     [SuppressMessage("Design", "CA1031:Do not catch general exception types",
@@ -29,15 +31,29 @@ public sealed partial class AccountEmailDispatcher(
             return;
         }
 
+        var message = composer.Compose(kind, email, language, link);
+        if (!configuration.GetValue("Email:SendInline", false))
+        {
+            if (!queue.TryEnqueue(kind, message))
+            {
+                LogQueueFull(logger, kind);
+            }
+
+            return;
+        }
+
         try
         {
-            await sender.SendAsync(composer.Compose(kind, email, language, link), cancellationToken).ConfigureAwait(false);
+            await sender.SendAsync(message, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             LogEmailFailure(logger, exception, kind);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Dropped {Kind} email: delivery queue full")]
+    private static partial void LogQueueFull(ILogger logger, AccountEmailKind kind);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Skipped {Kind} email: per-recipient hourly limit reached")]
     private static partial void LogEmailThrottled(ILogger logger, AccountEmailKind kind);
