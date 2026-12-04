@@ -1,4 +1,4 @@
--- Idempotent database bootstrap for a managed PostgreSQL (e.g. Neon), run as the schema owner
+-- Idempotent database bootstrap for an existing PostgreSQL database, run as the schema owner
 -- before migrations. Mirrors infrastructure/database/init/01-roles.sh (used by Docker Compose).
 --
 --   owner (the managed database's default role): owns the schema; runs EF Core migrations only.

@@ -51,8 +51,9 @@ GitHub), security foundations, **authentication** (backend + web; mobile sign-in
 
 ## Hosting 🟡
 
-Free setup prepared (Render API, Neon PostgreSQL, Brevo email, GitHub Actions migrations and
-keep-awake); accounts and secrets not yet created. See `infrastructure/deployment/README.md`.
+Moving the backend to Oracle Cloud Always Free (Docker, Caddy, self-hosted PostgreSQL), with
+Cloudflare R2 storage and Brevo email. Audit done; see `docs/deployment/`. The earlier Render/Neon
+setup was removed.
 
 ## Phase 4 — Daily management ⬜
 

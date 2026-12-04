@@ -99,6 +99,10 @@ but no role or admin policy is used anywhere.
 
 ## 2. Deployment configuration found
 
+> **Update 2026-12-04:** at the user's request, `render.yaml`, `deploy-backend.yml`,
+> `keep-api-awake.yml` and the Vercel rewrites to Render were removed from the repository after
+> this audit. The table below records the state at audit time.
+
 | File                                                                                             | Purpose                                                                                                                      | Status                                                                                                    |
 | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `docker-compose.yml`                                                                             | Full local stack: postgres, migrate, api, worker, web (nginx), mailpit                                                       | Works. Run in CI as a smoke test (register → email). Postgres is bound to `127.0.0.1` only                |

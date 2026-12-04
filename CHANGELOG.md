@@ -4,6 +4,11 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Removed
+
+- Render/Neon hosting configuration (`render.yaml`, deploy and keep-awake workflows, Vercel
+  rewrites to Render) in favour of the planned Oracle Cloud deployment. No user data existed.
+
 ### Performance
 
 - Web: authenticated pages, auth and legal pages are loaded on demand per route; the QR code
