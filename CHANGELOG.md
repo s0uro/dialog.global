@@ -6,6 +6,13 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- Homepage redesign: editorial, scroll-driven story (hero with example dashboard, connected
+  timeline, glucose chart with day/week toggle, sticky daily-management showcase, planned AI
+  assistant, web + mobile scene, commitments, final call to action), new public header with
+  transparent-to-solid behaviour and accessible mobile menu, new footer, honest
+  privacy/terms placeholders. Scroll reveals use IntersectionObserver and CSS transforms
+  (no new dependencies), respect prefers-reduced-motion and cause no layout shift
+  (measured CLS 0). All illustrations are labelled as example data.
 - DIALOG Phase 0: repository audit, design system documentation, branding migration plan; tokens
   gain `textSecondary` (white surfaces only — 4.43:1 on the page background, tested),
   `navySubtle`, shared text roles, a 1440 px breakpoint, elevation and layout tokens.

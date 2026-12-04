@@ -9,6 +9,7 @@ import { RegisterPage } from '../features/auth/RegisterPage.tsx';
 import { RedirectIfSignedIn, RequireAuth } from '../features/auth/RequireAuth.tsx';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.tsx';
 import { LandingPage } from '../features/landing/LandingPage.tsx';
+import { LegalPlaceholderPage } from '../features/legal/LegalPlaceholderPage.tsx';
 import { ModulePage } from '../features/modules/ModulePage.tsx';
 import { OverviewPage } from '../features/overview/OverviewPage.tsx';
 import { moduleNav } from '../components/shell/navigation.ts';
@@ -34,6 +35,8 @@ export const routes: RouteObject[] = [
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'account-deleted', element: <AccountDeletedPage /> },
+      { path: 'privacy', element: <LegalPlaceholderPage document="privacy" /> },
+      { path: 'terms', element: <LegalPlaceholderPage document="terms" /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

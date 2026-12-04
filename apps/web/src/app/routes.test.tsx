@@ -14,7 +14,7 @@ describe('application routes', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Your diabetes information, in one clear place',
+        name: 'Understand your diabetes. Take control of your day.',
       }),
     ).toBeInTheDocument();
     expect(screen.getByText('In early development')).toBeInTheDocument();
@@ -29,22 +29,23 @@ describe('application routes', () => {
     vi.spyOn(api.system, 'getInfo').mockRejectedValue(new NetworkError('offline'));
     renderRoute('/');
 
-    expect(screen.getByText('Example')).toBeInTheDocument();
+    // Every illustration carries a visible badge and a caption.
+    expect(screen.getAllByText('Example data').length).toBeGreaterThanOrEqual(5);
     expect(
-      screen.getByText('Illustration with example values — not real data.'),
-    ).toBeInTheDocument();
+      screen.getAllByText('Illustration with example values — not real data.').length,
+    ).toBeGreaterThanOrEqual(5);
   });
 
   it('switches language to Greek, updates <html lang> and remembers the choice', async () => {
     vi.spyOn(api.system, 'getInfo').mockRejectedValue(new NetworkError('offline'));
     renderRoute('/');
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'el');
+    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Language' })[0]!, 'el');
 
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'Οι πληροφορίες για τον διαβήτη σας, σε ένα σαφές σημείο',
+        name: 'Κατανοήστε τον διαβήτη σας. Πάρτε τον έλεγχο της μέρας σας.',
       }),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('el');

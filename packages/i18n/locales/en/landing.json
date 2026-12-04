@@ -1,11 +1,178 @@
 {
-  "heroTitle": "Your diabetes information, in one clear place",
-  "heroBody": "DIALOG is a free platform for people living with type 1, type 2, gestational and other types of diabetes to record and understand glucose readings, meals, medication, insulin and activity — on the web and on mobile.",
+  "meta": {
+    "title": "DIALOG — Smarter Diabetes Management",
+    "description": "Manage and understand your diabetes-related information with DIALOG. Track glucose, nutrition, medication, and daily health records in one connected platform."
+  },
+  "nav": {
+    "label": "Primary",
+    "product": "Product",
+    "features": "Features",
+    "about": "About",
+    "login": "Log in",
+    "getStarted": "Get started",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "hero": {
+    "eyebrow": "Diabetes management for web and mobile",
+    "titleLine1": "Understand your diabetes.",
+    "titleLine2": "Take control of your day.",
+    "body": "Your glucose, nutrition and health information — connected in one place. Free, private and available in English and Greek.",
+    "ctaPrimary": "Get started",
+    "ctaSecondary": "Explore DIALOG"
+  },
   "developmentNotice": {
     "title": "In early development",
-    "body": "DIALOG is not yet available for personal use. The list below shows what we are building and what is ready today."
+    "body": "You can create an account today. Tracking features are being built and arrive in phases."
+  },
+  "example": {
+    "badge": "Example data",
+    "caption": "Illustration with example values — not real data."
+  },
+  "mockup": {
+    "today": "Today",
+    "latest": "Latest reading",
+    "inRange": "In range",
+    "aboveRange": "Above range",
+    "target": "Target range 70–180 mg/dL",
+    "timeInRange": "Time in range",
+    "average": "Average",
+    "readings": "Readings",
+    "nutrition": "Nutrition",
+    "carbs": "Carbohydrates",
+    "protein": "Protein",
+    "fat": "Fat",
+    "meals": "Meals",
+    "insulin": "Insulin records",
+    "medication": "Medication",
+    "activity": "Activity",
+    "steps": "steps",
+    "recorded": "recorded",
+    "manual": "Manual",
+    "cgm": "CGM",
+    "fasting": "Fasting",
+    "afterBreakfast": "After breakfast",
+    "beforeLunch": "Before lunch",
+    "afterLunch": "After lunch",
+    "beforeDinner": "Before dinner",
+    "bedtime": "Bedtime",
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "snack": "Snack",
+    "dinner": "Dinner",
+    "rapidActing": "Rapid-acting insulin",
+    "longActing": "Long-acting insulin",
+    "taken": "Taken",
+    "scheduled": "Scheduled",
+    "metformin": "Metformin (as prescribed)",
+    "morning": "Morning",
+    "evening": "Evening",
+    "home": "Home",
+    "glucose": "Glucose",
+    "add": "Add",
+    "profile": "Profile"
+  },
+  "intro": {
+    "eyebrow": "One platform",
+    "title": "Everything connected. One clearer picture.",
+    "body": "Glucose readings, meals, insulin, medication and activity usually live in different places. DIALOG brings them together on one timeline, so the relationships between them become easier to see.",
+    "items": {
+      "glucose": {
+        "name": "Glucose",
+        "body": "Readings with time, context and source."
+      },
+      "nutrition": {
+        "name": "Nutrition",
+        "body": "Meals and carbohydrates from a food database."
+      },
+      "insulin": {
+        "name": "Insulin",
+        "body": "A record of what you took and when."
+      },
+      "medication": {
+        "name": "Medication",
+        "body": "Your prescriptions, schedules and reminders."
+      },
+      "activity": {
+        "name": "Activity",
+        "body": "Exercise, steps and weight over time."
+      },
+      "insights": {
+        "name": "Insights",
+        "body": "Summaries that explain which records they use."
+      }
+    }
+  },
+  "status": {
+    "inDevelopment": "In development",
+    "planned": "Planned"
+  },
+  "glucose": {
+    "eyebrow": "Glucose",
+    "title": "See the patterns behind your numbers.",
+    "body": "A single reading tells you where you are. A week of readings, with their context, starts to tell you why.",
+    "points": [
+      "Every reading keeps its time, context and source — manual or CGM.",
+      "Daily and weekly views against the target range you set with your care team.",
+      "Statistics only appear when there are enough readings to be meaningful."
+    ],
+    "period": "Chart period",
+    "day": "Day",
+    "week": "Week",
+    "history": "Recent readings",
+    "chartDay": "Example chart: glucose readings over one day against a target range of 70–180 mg/dL.",
+    "chartWeek": "Example chart: daily average glucose over one week, with each day's lowest and highest reading, against a target range of 70–180 mg/dL.",
+    "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  },
+  "daily": {
+    "eyebrow": "Daily management",
+    "title": "Make everyday tracking simpler.",
+    "body": "Recording should take seconds, not minutes — so the information is there when you and your care team need it.",
+    "steps": {
+      "meals": {
+        "title": "Meals and carbohydrates",
+        "body": "Search a food database, adjust portions and see daily totals for carbohydrates, protein, fat and calories — where the data exists."
+      },
+      "insulin": {
+        "title": "Insulin records",
+        "body": "Note the type, units, time and injection site of insulin you have taken, alongside your meals and readings."
+      },
+      "medication": {
+        "title": "Medication",
+        "body": "Keep the details your prescriber gave you, with schedules, reminders and a clear history."
+      }
+    },
+    "safety": "DIALOG records what you enter. It never calculates insulin doses or recommends changes to your treatment."
+  },
+  "insights": {
+    "eyebrow": "Intelligent insights",
+    "planned": "Planned for a later phase — not available yet",
+    "title": "Your data, easier to understand.",
+    "body": "A future assistant will help you understand and organise your own records — in plain language, with the records it used always shown.",
+    "can": [
+      "Summarise patterns in the data you recorded",
+      "Explain general diabetes concepts, with references",
+      "Help you prepare questions for your appointments"
+    ],
+    "never": "It will never diagnose, prescribe, recommend treatment changes or calculate insulin doses, and it does not replace your healthcare team.",
+    "chat": {
+      "assistant": "DIALOG Assistant",
+      "question": "How did my mornings look this week?",
+      "answer": "You recorded 6 fasting readings this week. 5 were inside your target range of 70–180 mg/dL and 1, on Thursday, was above it.",
+      "source": "Based on 6 manual fasting readings, Monday–Sunday",
+      "suggestion": "Add this to my questions for my next appointment",
+      "input": "Ask about your recorded data"
+    }
+  },
+  "devices": {
+    "eyebrow": "Web and mobile",
+    "title": "Your health information, wherever you are.",
+    "body": "A spacious dashboard at your desk and a quick, focused app in your pocket — the same records, the same design, in English and Greek.",
+    "web": "Web app",
+    "mobile": "Mobile app for iOS and Android — in development"
   },
   "principlesTitle": "Our commitments",
+  "aboutEyebrow": "About DIALOG",
   "principles": {
     "free": {
       "title": "Free for everyone",
@@ -20,61 +187,27 @@
       "body": "DIALOG records and explains your data. It never calculates insulin doses or recommends treatment changes."
     }
   },
-  "modulesTitle": "What we are building",
-  "status": {
-    "available": "Available",
-    "inDevelopment": "In development",
-    "planned": "Planned"
-  },
-  "modules": {
-    "glucose": "Glucose logging in mg/dL or mmol/L, with history and personal targets",
-    "analytics": "Statistics such as average glucose and time in range",
-    "nutrition": "Meals, carbohydrates and a food database",
-    "insulin": "Insulin and medication records with reminders",
-    "activity": "Activity and weight history",
-    "reports": "PDF and CSV reports you can share with your healthcare team",
-    "assistant": "An AI assistant that explains your recorded data",
-    "devices": "Connections to compatible glucose monitors and health apps"
-  },
-  "hero": {
-    "badge": "Free · Private · Bilingual",
-    "ctaPrimary": "See what we're building",
-    "ctaSecondary": "Our commitments"
-  },
-  "preview": {
-    "label": "Example",
-    "caption": "Illustration with example values — not real data.",
-    "title": "Today",
-    "latest": "Latest reading",
-    "inRange": "In range",
-    "target": "Target range 70–180 mg/dL",
-    "timeInRange": "Time in range",
-    "average": "Average",
-    "readings": "Readings"
-  },
-  "trust": {
-    "free": "Free, with no subscriptions",
-    "noAds": "No ads, no data sales",
-    "bilingual": "English and Greek",
-    "platforms": "Web and mobile"
-  },
-  "how": {
-    "title": "How DIALOG will work",
-    "subtitle": "Three simple steps, designed around your daily routine.",
-    "record": {
-      "title": "Record",
-      "body": "Log glucose, meals, insulin, medication and activity in seconds — in mg/dL or mmol/L."
-    },
-    "understand": {
-      "title": "Understand",
-      "body": "See clear statistics such as average glucose and time in range, based only on what you recorded."
-    },
-    "share": {
-      "title": "Share, if you choose",
-      "body": "Create reports for your healthcare team and give time-limited access you can revoke at any time."
-    }
+  "final": {
+    "title": "Start building a clearer picture of your health.",
+    "body": "Bring your diabetes-related information together with DIALOG.",
+    "cta": "Get started",
+    "note": "Free. No ads. No data sales."
   },
   "footer": {
+    "description": "DIALOG helps people living with diabetes record and understand their own health information.",
+    "product": "Product",
+    "company": "DIALOG",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service",
     "rights": "© {{year}} DIALOG. All rights reserved."
+  },
+  "legal": {
+    "draft": "In preparation",
+    "back": "Back to home",
+    "privacyTitle": "Privacy policy",
+    "privacyBody": "DIALOG is in early development and not yet available for personal health tracking. Our full privacy policy will be published here, after legal review, before that changes.",
+    "termsTitle": "Terms of service",
+    "termsBody": "DIALOG is in early development and not yet available for personal health tracking. Our full terms of service will be published here, after legal review, before that changes.",
+    "commitments": "What we already commit to"
   }
 }
