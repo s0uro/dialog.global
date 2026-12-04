@@ -4,6 +4,18 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Security
+
+- Security audit with threat model, authorization matrix and vulnerability register (`docs/security/`).
+- Auth endpoints share an address-independent rate budget, so forged `X-Forwarded-For` values no
+  longer bypass the limit. At most 3 confirmation/reset emails per address per hour.
+- Re-entering the password on a signed-in session (change password, disable MFA, recovery codes,
+  delete account) counts toward lockout and is limited per user.
+- The Data Protection key ring can be encrypted at rest with a certificate
+  (`DataProtection__KeyEncryptionCertificate`); the API warns when it is stored unencrypted.
+- CI: actions pinned to commit SHAs; new security workflow (gitleaks, NuGet/npm/OSV audits, Trivy
+  image scan, CycloneDX SBOM); Dependabot. Dev-tooling advisories for glob/minimatch fixed.
+
 ### Changed
 
 - Deployment simplified to Render + Neon + Brevo with three hand-entered values:
