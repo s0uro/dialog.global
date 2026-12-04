@@ -1,0 +1,44 @@
+# Render Blueprint for the DIALOG API (free plan, Frankfurt). Secrets marked `sync: false` are
+# entered in the Render dashboard, never committed. Deploys are triggered by the
+# "Deploy backend" GitHub workflow after migrations, so autoDeploy is off.
+services:
+  - type: web
+    name: dialog-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    autoDeploy: false
+    healthCheckPath: /health/live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Runtime role only (glucotrack_app), key=value form, e.g.
+      # Host=<neon-host>;Database=neondb;Username=glucotrack_app;Password=<APP_DB_PASSWORD>;SSL Mode=Require
+      - key: ConnectionStrings__GlucoTrack
+        sync: false
+      # Requests arrive through the web host rewrite (Vercel) and Render's edge.
+      - key: ReverseProxy__TrustForwardedHeaders
+        value: 'true'
+      - key: ReverseProxy__ForwardLimit
+        value: '2'
+      - key: App__PublicWebBaseUrl
+        value: https://dialogglobal.vercel.app
+      # No persistent disk on the free plan: keep the Data Protection key ring in PostgreSQL.
+      - key: DataProtection__UseDatabase
+        value: 'true'
+      - key: Email__FromAddress
+        sync: false
+      - key: Email__FromName
+        value: DIALOG
+      - key: Email__Smtp__Host
+        value: smtp-relay.brevo.com
+      - key: Email__Smtp__Port
+        value: '587'
+      - key: Email__Smtp__Security
+        value: StartTls
+      - key: Email__Smtp__Username
+        sync: false
+      - key: Email__Smtp__Password
+        sync: false

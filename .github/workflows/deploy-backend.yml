@@ -1,0 +1,80 @@
+# Deploys the API: bootstrap the database role, apply EF Core migrations as the schema owner,
+# then ask Render to deploy the new image. Migrations always run before the new code starts.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   DATABASE_OWNER_URL     owner connection URI from Neon (postgresql://…?sslmode=require)
+#   APP_DB_PASSWORD        password for the least-privileged runtime role glucotrack_app
+#   RENDER_DEPLOY_HOOK_URL deploy hook of the Render web service
+# Until they are set, the workflow is skipped (it does not fail).
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'infrastructure/docker/api.Dockerfile'
+      - 'infrastructure/database/bootstrap-app-role.sql'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
+      APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$DATABASE_OWNER_URL" ] || [ -z "$APP_DB_PASSWORD" ] || [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Deployment secrets are not configured yet; skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          global-json-file: backend/global.json
+
+      - name: Bootstrap runtime role
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          psql "$DATABASE_OWNER_URL" -q -v ON_ERROR_STOP=1 -v app_password="$APP_DB_PASSWORD" \
+            -f infrastructure/database/bootstrap-app-role.sql
+
+      - name: Apply migrations
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          # Npgsql does not read URIs: convert postgresql://user:pass@host/db to key=value form.
+          conn=$(python3 - <<'PY'
+          import os, urllib.parse as u
+          p = u.urlparse(os.environ["DATABASE_OWNER_URL"])
+          q = lambda v: '"' + v.replace('"', '""') + '"'
+          print(";".join([f"Host={p.hostname}", f"Port={p.port or 5432}", f"Database={p.path.lstrip('/')}",
+                          f"Username={q(u.unquote(p.username))}", f"Password={q(u.unquote(p.password))}",
+                          "SSL Mode=Require"]))
+          PY
+          )
+          echo "::add-mask::$conn"
+          ConnectionStrings__GlucoTrack="$conn" dotnet run --project backend/src/GlucoTrack.API -c Release -- migrate
+
+      - name: Deploy to Render
+        if: steps.config.outputs.ready == 'true'
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null && echo "Render deploy triggered."

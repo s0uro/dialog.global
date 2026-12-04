@@ -1,5 +1,6 @@
 using GlucoTrack.Domain.Auditing;
 using GlucoTrack.Infrastructure.Identity;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -12,9 +13,15 @@ namespace GlucoTrack.Infrastructure.Persistence;
 /// assembly. Tables and columns use snake_case naming.
 /// </summary>
 public sealed class GlucoTrackDbContext(DbContextOptions<GlucoTrackDbContext> options)
-    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    /// <summary>
+    /// Data Protection key ring (signs session cookies, tokens and email links) for hosts without a
+    /// persistent disk. Only used when DataProtection:UseDatabase is enabled.
+    /// </summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -22,6 +29,9 @@ public sealed class GlucoTrackDbContext(DbContextOptions<GlucoTrackDbContext> op
         builder.HasDefaultSchema("glucotrack");
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(GlucoTrackDbContext).Assembly);
+
+        // A serialized key is several KB of XML: exempt it from the default string length.
+        builder.Entity<DataProtectionKey>().Property(k => k.Xml).HasColumnType("text");
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

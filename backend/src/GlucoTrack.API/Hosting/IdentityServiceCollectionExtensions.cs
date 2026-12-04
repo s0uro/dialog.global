@@ -1,5 +1,6 @@
 using GlucoTrack.Infrastructure;
 using GlucoTrack.Infrastructure.Identity;
+using GlucoTrack.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -24,6 +25,11 @@ internal static class IdentityServiceCollectionExtensions
         {
             // Keys sign cookies and tokens; they must survive restarts and be shared by all API instances.
             dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+        }
+        else if (configuration.GetValue("DataProtection:UseDatabase", false))
+        {
+            // Hosts without a persistent disk: keep the key ring in PostgreSQL so it survives restarts.
+            dataProtection.PersistKeysToDbContext<GlucoTrackDbContext>();
         }
 
         services

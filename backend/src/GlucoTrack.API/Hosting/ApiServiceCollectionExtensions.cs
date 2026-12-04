@@ -85,6 +85,9 @@ internal static class ApiServiceCollectionExtensions
             {
                 forwarded.KnownIPNetworks.Clear();
                 forwarded.KnownProxies.Clear();
+                // Number of proxies in front of the API that append to X-Forwarded-For, e.g. 2 for
+                // web host rewrite → hosting platform edge. The client address is taken from that depth.
+                forwarded.ForwardLimit = configuration.GetValue("ReverseProxy:ForwardLimit", 1);
             }
         });
 
