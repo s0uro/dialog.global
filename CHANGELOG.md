@@ -15,6 +15,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- The web app can be installed on phones ("Add to Home screen"): manifest, app icons and iOS
+  meta tags. There is deliberately no service worker, so health data is never cached offline.
 - Email through the Brevo transactional HTTP API, with retries for network errors, 429 and 5xx.
   SMTP is still supported.
 - Welcome email after confirmation, and security notifications for password changes and for
