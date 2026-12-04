@@ -75,6 +75,8 @@ internal static class ApiServiceCollectionExtensions
         services.AddSingleton<GlucoTrack.API.Identity.AuthLinks>();
         services.AddScoped<GlucoTrack.API.Identity.AccountEmailDispatcher>();
         services.AddSingleton<GlucoTrack.API.Identity.RecipientEmailThrottle>();
+        services.AddSingleton<GlucoTrack.API.Identity.AccountEmailOutbox>();
+        services.AddHostedService<GlucoTrack.API.Identity.AccountEmailDeliveryService>();
         services.AddGlucoTrackIdentity(configuration, environment);
 
         AddRateLimiting(services, configuration);
