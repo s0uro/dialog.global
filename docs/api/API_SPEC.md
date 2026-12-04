@@ -14,8 +14,8 @@ The OpenAPI document is generated from the code and is the authoritative contrac
 | IDs                   | UUID strings.                                                                                                                                                          |
 | Errors                | RFC 9457 `application/problem+json` with `traceId`; validation errors in `errors{field:[…]}`; business-rule errors (422) carry `code` (also a client translation key). |
 | Language              | Clients send `Accept-Language` (`en`/`el`).                                                                                                                            |
-| Pagination (planned)  | `?page=1&pageSize=50` (max 200) → `{ items, page, pageSize, totalCount }`.                                                                                             |
-| Filtering (planned)   | Date ranges as `from`/`to` UTC instants, half-open `[from, to)`.                                                                                                       |
+| Pagination            | `?page=1&pageSize=50` (max 100) → `{ items, page, pageSize, totalCount }`.                                                                                             |
+| Filtering             | Date ranges as `from`/`to` instants, half-open `[from, to)`.                                                                                                           |
 | Idempotency (planned) | `Idempotency-Key` header on POSTs from mobile offline sync.                                                                                                            |
 | Rate limiting         | 429 problem details when exceeded (default 120 requests/min per user, or per IP when anonymous).                                                                       |
 | Caching               | All API responses `Cache-Control: no-store`.                                                                                                                           |
@@ -64,16 +64,63 @@ Login failures: 401 `auth.invalid_credentials`, `auth.two_factor_required`, `aut
 Problem responses carry a machine-readable `code`; validation problems use camelCase field keys
 and, for password rules, `identityErrors` (e.g. `PasswordTooShort`).
 
+### Profile, preferences and consents (`/api/v1/users/me`)
+
+Reading never creates rows: a user without a saved profile receives the defaults
+(mg/dL, targets 70–180 mg/dL, time zone `UTC`).
+
+| Method | Path                         | Auth | Description                                                                                                                                                                      |
+| ------ | ---------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/users/me/health-profile`   | user | `{ diabetesType?, diagnosisYear?, birthYear?, usesInsulin, usesGlucoseMonitor, updatedAtUtc? }`                                                                                  |
+| PUT    | `/users/me/health-profile`   | user | Same shape → 200. 422 `profile.diagnosis_year_invalid` / `profile.birth_year_invalid`.                                                                                           |
+| GET    | `/users/me/preferences`      | user | `{ glucoseUnit, targetLow, targetHigh, targetLowMgPerDl, targetHighMgPerDl, timeZone }`; targets in the chosen unit and in mg/dL.                                                |
+| PUT    | `/users/me/preferences`      | user | `{ glucoseUnit, targetLow, targetHigh, timeZone }` (targets in `glucoseUnit`, IANA zone) → 200. 400 unknown zone; 422 `profile.target_range_invalid` (54–300 mg/dL, width ≥ 20). |
+| GET    | `/users/me/consents`         | user | Latest decision per consent type.                                                                                                                                                |
+| GET    | `/users/me/consents/history` | user | Every decision, newest first (append-only).                                                                                                                                      |
+| POST   | `/users/me/consents`         | user | `{ type: termsOfService\|privacyPolicy\|healthDataProcessing\|productEmails, version, granted }` → 201. Audited as granted/withdrawn.                                            |
+
+### Glucose readings (`/api/v1/glucose-readings`)
+
+Values are stored as entered plus a canonical mg/dL value (1 mmol/L = 18.0156 mg/dL). Responses
+add `displayValue` in the user's unit and `rangeStatus` (`below`/`inRange`/`above`) against the
+user's targets. Readings more than 5 minutes in the future are rejected (422
+`glucose.measured_in_future`); values outside 10–1000 mg/dL are rejected.
+
+| Method | Path                              | Auth | Description                                                                                                                                                                                                           |
+| ------ | --------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/glucose-readings`               | user | Paged, newest first. Filters: `from`, `to`, `context`, `source`, `page`, `pageSize`.                                                                                                                                  |
+| GET    | `/glucose-readings/{id}`          | user | One reading, or 404 (also for other users' readings).                                                                                                                                                                 |
+| POST   | `/glucose-readings`               | user | `{ value, unit, measuredAt, context?, note? }` → 201 with `Location`. Source is always `manual`.                                                                                                                      |
+| PUT    | `/glucose-readings/{id}`          | user | Same body → 200. The source is not editable.                                                                                                                                                                          |
+| DELETE | `/glucose-readings/{id}`          | user | → 204, or 404.                                                                                                                                                                                                        |
+| GET    | `/glucose-readings/statistics`    | user | `from`/`to` (default last 14 days, max 90). Average, min, max, sample SD, and percent of **readings** below/in/above range. Withheld (`sufficientData: false`) below 5 readings. No clinical estimates (no eA1c/GMI). |
+| GET    | `/glucose-readings/daily-summary` | user | Per local day in the user's time zone: count, average, min, max, in-range count.                                                                                                                                      |
+
+### Meals (`/api/v1/meals`)
+
+| Method | Path                  | Auth | Description                                                                                                                                            |
+| ------ | --------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/meals`              | user | Paged, newest first. Filters: `from`, `to`, `page`, `pageSize`.                                                                                        |
+| GET    | `/meals/{id}`         | user | One meal or 404.                                                                                                                                       |
+| POST   | `/meals`              | user | `{ eatenAt, type, note?, items: [{ name, amountGrams?, carbohydratesGrams, proteinGrams?, fatGrams?, energyKcal? }] }` (1–50 items) → 201.             |
+| PUT    | `/meals/{id}`         | user | Same body; items are replaced → 200.                                                                                                                   |
+| DELETE | `/meals/{id}`         | user | → 204.                                                                                                                                                 |
+| GET    | `/meals/daily-totals` | user | `?date=YYYY-MM-DD` (default today, user's zone): meal count and totals. Protein/fat/energy sum the known values and are omitted when no item has them. |
+
+### Dashboard (`/api/v1/dashboard`)
+
+| Method | Path         | Auth | Description                                                                                                               |
+| ------ | ------------ | ---- | ------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/dashboard` | user | `{ unit, targetLow, targetHigh, timeZone, today, latestReading?, todayStatistics, last14DaysStatistics, todayNutrition }` |
+
 ## Planned endpoints (by module)
 
-| Module                                       | Endpoints                                                                                                                     |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Profile (6)                                  | `GET/PUT /users/me`, `GET/PUT /users/me/health-profile`, `GET/PUT /users/me/glucose-targets`, `GET/PUT /users/me/preferences` |
-| Glucose (7)                                  | `GET/POST /glucose/readings`, `PUT/DELETE /glucose/readings/{id}`, `GET /glucose/analytics`                                   |
-| Dashboard (8)                                | `GET /dashboard`                                                                                                              |
-| Nutrition, insulin, medication, activity (9) | `/meals`, `/foods`, `/insulin/logs`, `/medications`, `/activity`                                                              |
-| AI (10)                                      | `POST /ai/chat`, `POST /food/analyze`                                                                                         |
-| Reports, devices, sharing                    | `/reports`, `/reports/export`, `/devices`, `/sharing`                                                                         |
+| Module                                  | Endpoints                                                                           |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| Food database                           | `/foods` (licence decision pending)                                                 |
+| Insulin, medication, activity (Phase 4) | `/insulin/logs`, `/medications`, `/activity` — records only, never dose calculation |
+| AI (Phase 5)                            | `POST /ai/chat`, `POST /food/analyze`                                               |
+| Reports, devices, sharing               | `/reports`, `/reports/export`, `/devices`, `/sharing`                               |
 
 ## Client types
 

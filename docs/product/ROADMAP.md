@@ -27,15 +27,30 @@ Monorepo, ASP.NET Core API (Clean Architecture), Worker host, PostgreSQL + Docke
 least-privilege roles, English/Greek localization, CI workflow (not yet observed running on
 GitHub), security foundations, **authentication** (backend + web; mobile sign-in in Phase 2).
 
-## Phase 2 — Profile and preferences ⬜
+## Phase 2 — Profile and preferences 🟡
 
-User profile, diabetes profile, glucose unit preference (mg/dL / mmol/L; conversion logic already
-done and tested), personal target ranges, consent records, mobile sign-in.
+| Item                                                                | Status | Notes                   |
+| ------------------------------------------------------------------- | ------ | ----------------------- |
+| Backend: diabetes profile, unit preference, target range, time zone | ✅     | API + integration tests |
+| Backend: consent records (append-only, audited)                     | ✅     |                         |
+| Web screens for profile, preferences, consents                      | ⬜     | Next                    |
+| Mobile sign-in and profile screens                                  | ⬜     |                         |
 
-## Phase 3 — Dashboard and glucose ⬜
+## Phase 3 — Dashboard and glucose 🟡
 
-Glucose logging, history with filters, charts against personal targets, dashboard, basic
-analytics (only with sufficient data), food database and meal logging.
+| Item                                                                     | Status | Notes                                         |
+| ------------------------------------------------------------------------ | ------ | --------------------------------------------- |
+| Backend: glucose readings CRUD, filters, paging, ownership               | ✅     | API + integration tests                       |
+| Backend: statistics (≥ 5 readings, no clinical estimates), daily summary | ✅     | Percent of readings, not time in range        |
+| Backend: meal logging with items and daily totals                        | ✅     | Free-text foods; food database awaits licence |
+| Backend: dashboard endpoint                                              | ✅     |                                               |
+| Web/mobile screens, charts against targets                               | ⬜     | Next                                          |
+| Food database                                                            | ⬜     | Licence decision open                         |
+
+## Hosting 🟡
+
+Free setup prepared (Render API, Neon PostgreSQL, Brevo email, GitHub Actions migrations and
+keep-awake); accounts and secrets not yet created. See `infrastructure/deployment/README.md`.
 
 ## Phase 4 — Daily management ⬜
 

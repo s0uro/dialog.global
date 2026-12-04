@@ -6,6 +6,15 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- Phase 2 backend: health profile (diabetes type, years, insulin/monitor use), glucose unit,
+  personal target range and time zone preferences; append-only, audited consent records.
+- Phase 3 backend: glucose readings (CRUD, filters, paging), statistics withheld below five
+  readings and free of clinical estimates, daily summaries by the user's local day, meal logging
+  with items and daily totals, and a dashboard endpoint. All queries are scoped to the signed-in
+  user; account deletion cascades to all health data. Migration `AddHealthData`.
+- Free hosting preparation: Data Protection keys stored in the database, forwarded-header limit,
+  Render blueprint, least-privilege role bootstrap script, deploy and keep-awake workflows.
+
 - Homepage redesign: editorial, scroll-driven story (hero with example dashboard, connected
   timeline, glucose chart with day/week toggle, sticky daily-management showcase, planned AI
   assistant, web + mobile scene, commitments, final call to action), new public header with
@@ -43,6 +52,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 
+- The API container uses the `chiseled-extra` image so time-zone data and ICU are present.
 - User-facing brand renamed GlucoTrack → DIALOG (web, mobile display name, emails, API title,
   authenticator issuer). Internal identifiers are unchanged; see `docs/product/BRANDING_MIGRATION.md`.
 - The public header shows "Sign in" / "Create account" (or "Open GlucoTrack" when signed in);
