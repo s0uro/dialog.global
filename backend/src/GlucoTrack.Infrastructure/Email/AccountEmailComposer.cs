@@ -47,6 +47,30 @@ internal sealed class AccountEmailComposer : IAccountEmailComposer
             "Κάποιος προσπάθησε να δημιουργήσει λογαριασμό DIALOG με αυτή τη διεύθυνση email, η οποία είναι ήδη εγγεγραμμένη. Μπορείτε να συνδεθείτε ή να επαναφέρετε τον κωδικό σας.",
             "Επαναφορά κωδικού",
             "Αν δεν ήσασταν εσείς, δεν χρειάζεται καμία ενέργεια."),
+        [(AccountEmailKind.GuardianConsent, "en")] = new(
+            "Please approve a DIALOG account for your child",
+            "A child asked you to approve their account",
+            "Someone under the digital consent age created a DIALOG account and named you as their parent or guardian. DIALOG helps people record glucose, meals and other diabetes information; it does not give medical advice. The account can be used only after you approve it. The link expires in 24 hours.",
+            "Approve the account",
+            "If you do not know about this account, ignore this email; it will stay inactive."),
+        [(AccountEmailKind.GuardianConsent, "el")] = new(
+            "Εγκρίνετε τον λογαριασμό DIALOG του παιδιού σας",
+            "Ένα παιδί ζητά την έγκρισή σας",
+            "Κάποιος κάτω από την ηλικία ψηφιακής συναίνεσης δημιούργησε λογαριασμό στο DIALOG και σας δήλωσε ως γονέα ή κηδεμόνα. Το DIALOG βοηθά στην καταγραφή γλυκόζης, γευμάτων και άλλων πληροφοριών για τον διαβήτη· δεν δίνει ιατρικές συμβουλές. Ο λογαριασμός μπορεί να χρησιμοποιηθεί μόνο αφού τον εγκρίνετε. Ο σύνδεσμος λήγει σε 24 ώρες.",
+            "Έγκριση λογαριασμού",
+            "Αν δεν γνωρίζετε αυτόν τον λογαριασμό, αγνοήστε το μήνυμα· θα παραμείνει ανενεργός."),
+        [(AccountEmailKind.GuardianApproved, "en")] = new(
+            "Your DIALOG account was approved",
+            "You can now sign in",
+            "Your parent or guardian approved your DIALOG account.",
+            "Sign in",
+            "If you did not expect this email, contact us."),
+        [(AccountEmailKind.GuardianApproved, "el")] = new(
+            "Ο λογαριασμός σας στο DIALOG εγκρίθηκε",
+            "Μπορείτε πλέον να συνδεθείτε",
+            "Ο γονέας ή κηδεμόνας σας ενέκρινε τον λογαριασμό σας στο DIALOG.",
+            "Σύνδεση",
+            "Αν δεν περιμένατε αυτό το μήνυμα, επικοινωνήστε μαζί μας."),
         [(AccountEmailKind.AccountDeleted, "en")] = new(
             "Your DIALOG account was deleted",
             "Account deleted",

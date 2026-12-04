@@ -9,6 +9,7 @@ using GlucoTrack.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace GlucoTrack.API.Controllers.V1;
 
@@ -39,10 +40,62 @@ public sealed class UsersController(
             return Unauthorized();
         }
 
-        return Ok(new CurrentUserResponse(
-            user.Id, user.Email ?? string.Empty, user.EmailConfirmed, user.DisplayName,
-            user.PreferredLanguage, user.TwoFactorEnabled, user.CreatedAtUtc));
+        return Ok(ToResponse(user));
     }
+
+    /// <summary>
+    /// Updates username, names, phone, display name and language. Date of birth and guardian are
+    /// set at registration and cannot be changed here.
+    /// </summary>
+    [HttpPut("profile")]
+    [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<CurrentUserResponse>> UpdateProfile(UpdateProfileRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.GetUserAsync(User);
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        var username = string.IsNullOrWhiteSpace(request.Username) ? null : request.Username.Trim();
+        var normalized = username is null ? null : AccountProfileRules.NormalizeUsername(username);
+        if (normalized is not null && normalized != user.NormalizedUsername
+            && await users.Users.AnyAsync(u => u.NormalizedUsername == normalized && u.Id != user.Id, cancellationToken))
+        {
+            return FieldProblem("username", "This username is already taken.", ProblemCodes.UsernameTaken);
+        }
+
+        user.Username = username;
+        user.NormalizedUsername = normalized;
+        user.FirstName = string.IsNullOrWhiteSpace(request.FirstName) ? null : request.FirstName.Trim();
+        user.LastName = string.IsNullOrWhiteSpace(request.LastName) ? null : request.LastName.Trim();
+        user.PhoneNumber = AccountProfileRules.NormalizePhone(request.PhoneNumber);
+        user.DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? null : request.DisplayName.Trim();
+        user.PreferredLanguage = request.PreferredLanguage;
+
+        try
+        {
+            var result = await users.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                return IdentityValidationProblem(result, nameof(UpdateProfileRequest.Username));
+            }
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException) when (normalized is not null)
+        {
+            return FieldProblem("username", "This username is already taken.", ProblemCodes.UsernameTaken);
+        }
+
+        await audit.WriteAsync(AuditActions.ProfileUpdated, user.Id, cancellationToken);
+        return Ok(ToResponse(user));
+    }
+
+    private static CurrentUserResponse ToResponse(ApplicationUser user) => new(
+        user.Id, user.Email ?? string.Empty, user.EmailConfirmed, user.DisplayName,
+        user.PreferredLanguage, user.TwoFactorEnabled, user.CreatedAtUtc,
+        user.Username, user.FirstName, user.LastName, user.PhoneNumber, user.DateOfBirth);
 
     /// <summary>Changes the password. Other sessions are signed out; this session stays signed in.</summary>
     [HttpPut("password")]

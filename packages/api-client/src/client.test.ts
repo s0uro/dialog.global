@@ -226,3 +226,23 @@ describe('dashboard, meals, health profile and consent endpoints', () => {
     ]);
   });
 });
+
+describe('account profile and guardian endpoints', () => {
+  it('uses the expected paths and methods', async () => {
+    const fetch = vi.fn().mockImplementation(() => Promise.resolve(jsonResponse(200, {})));
+    const client = createApiClient({ baseUrl: '', fetch });
+
+    await client.auth.guardianConsent('u1', 'c1');
+    await client.auth.resendGuardianConsent('child@example.test');
+    await client.auth.usernameAvailable('maria.k');
+    await client.account.updateProfile({ username: 'maria', preferredLanguage: 'el' });
+
+    const calls = fetch.mock.calls.map((c) => [c[0], (c[1] as RequestInit).method]);
+    expect(calls).toEqual([
+      ['/api/v1/auth/guardian-consent', 'POST'],
+      ['/api/v1/auth/resend-guardian-consent', 'POST'],
+      ['/api/v1/auth/username-available?username=maria.k', 'GET'],
+      ['/api/v1/users/me/profile', 'PUT'],
+    ]);
+  });
+});

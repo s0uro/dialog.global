@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace GlucoTrack.API.Controllers.V1;
@@ -29,6 +30,7 @@ public sealed partial class AuthController(
     AccountEmailDispatcher emails,
     IAuditLogger audit,
     AuthLinks links,
+    GuardianAwareUserConfirmation confirmation,
     TimeProvider time) : ApiControllerBase
 {
     /// <summary>Creates an account and sends a confirmation email. Always returns 202.</summary>
@@ -40,6 +42,14 @@ public sealed partial class AuthController(
     {
         await ValidateAsync(request, cancellationToken);
         var email = request.Email.Trim();
+        var username = Clean(request.Username);
+
+        // Checked before looking at the email, so the answer never depends on whether the email
+        // is registered (usernames are public handles; emails are not).
+        if (username is not null && await UsernameTakenAsync(username, null, cancellationToken))
+        {
+            return UsernameTaken();
+        }
 
         var existing = await users.FindByEmailAsync(email);
         if (existing is not null)
@@ -63,9 +73,29 @@ public sealed partial class AuthController(
             DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? null : request.DisplayName.Trim(),
             PreferredLanguage = request.PreferredLanguage,
             CreatedAtUtc = time.GetUtcNow(),
+            Username = username,
+            NormalizedUsername = username is null ? null : AccountProfileRules.NormalizeUsername(username),
+            FirstName = Clean(request.FirstName),
+            LastName = Clean(request.LastName),
+            PhoneNumber = AccountProfileRules.NormalizePhone(request.PhoneNumber),
+            DateOfBirth = request.DateOfBirth,
         };
+        if (confirmation.NeedsGuardianConsent(user))
+        {
+            user.GuardianEmail = Clean(request.GuardianEmail);
+        }
 
-        var result = await users.CreateAsync(user, request.Password);
+        IdentityResult result;
+        try
+        {
+            result = await users.CreateAsync(user, request.Password);
+        }
+        catch (DbUpdateException) when (username is not null)
+        {
+            // Unique index: another registration took the username a moment earlier.
+            return UsernameTaken();
+        }
+
         if (!result.Succeeded)
         {
             return IdentityValidationProblem(result, nameof(RegisterRequest.Password));
@@ -73,6 +103,11 @@ public sealed partial class AuthController(
 
         await audit.WriteAsync(AuditActions.UserRegistered, user.Id, cancellationToken);
         await SendConfirmationAsync(user, cancellationToken);
+        if (user.GuardianEmail is not null)
+        {
+            await SendGuardianConsentAsync(user, cancellationToken);
+        }
+
         return Accepted();
     }
 
@@ -139,7 +174,14 @@ public sealed partial class AuthController(
         signIn.AuthenticationScheme = useCookies ? IdentityConstants.ApplicationScheme : IdentityConstants.BearerScheme;
         var persistent = useCookies && request.RememberMe;
 
-        var result = await signIn.PasswordSignInAsync(request.Email.Trim(), request.Password, persistent, lockoutOnFailure: true);
+        var user = await FindByEmailOrUsernameAsync(request.Email, cancellationToken);
+        if (user is null)
+        {
+            await audit.WriteAsync(AuditActions.LoginFailed, null, cancellationToken);
+            return ProblemWithCode(StatusCodes.Status401Unauthorized, "The email or password is incorrect.", ProblemCodes.InvalidCredentials);
+        }
+
+        var result = await signIn.PasswordSignInAsync(user, request.Password, persistent, lockoutOnFailure: true);
         if (result.RequiresTwoFactor)
         {
             if (!string.IsNullOrWhiteSpace(request.TwoFactorCode))
@@ -157,31 +199,40 @@ public sealed partial class AuthController(
 
             if (!result.Succeeded && !result.IsLockedOut)
             {
-                await AuditFailureAsync(request.Email, cancellationToken);
+                await audit.WriteAsync(AuditActions.LoginFailed, user.Id, cancellationToken);
                 return ProblemWithCode(StatusCodes.Status401Unauthorized, "The verification code is not valid.", ProblemCodes.InvalidTwoFactorCode);
             }
         }
 
         if (result.IsLockedOut)
         {
-            var locked = await users.FindByEmailAsync(request.Email.Trim());
-            await audit.WriteAsync(AuditActions.LockedOut, locked?.Id, cancellationToken);
+            await audit.WriteAsync(AuditActions.LockedOut, user.Id, cancellationToken);
             return ProblemWithCode(StatusCodes.Status401Unauthorized, "The account is temporarily locked. Try again later.", ProblemCodes.LockedOut);
         }
 
         if (result.IsNotAllowed)
         {
-            return ProblemWithCode(StatusCodes.Status403Forbidden, "Please confirm your email address first.", ProblemCodes.EmailNotConfirmed);
+            // Identity refuses unconfirmed accounts before checking the password. Reveal the
+            // account's state only to someone who knows the password.
+            if (!await users.CheckPasswordAsync(user, request.Password))
+            {
+                await users.AccessFailedAsync(user);
+                await audit.WriteAsync(AuditActions.LoginFailed, user.Id, cancellationToken);
+                return ProblemWithCode(StatusCodes.Status401Unauthorized, "The email or password is incorrect.", ProblemCodes.InvalidCredentials);
+            }
+
+            return user.EmailConfirmed && confirmation.NeedsGuardianConsent(user)
+                ? ProblemWithCode(StatusCodes.Status403Forbidden, "A parent or guardian needs to approve this account first.", ProblemCodes.GuardianConsentRequired)
+                : ProblemWithCode(StatusCodes.Status403Forbidden, "Please confirm your email address first.", ProblemCodes.EmailNotConfirmed);
         }
 
         if (!result.Succeeded)
         {
-            await AuditFailureAsync(request.Email, cancellationToken);
+            await audit.WriteAsync(AuditActions.LoginFailed, user.Id, cancellationToken);
             return ProblemWithCode(StatusCodes.Status401Unauthorized, "The email or password is incorrect.", ProblemCodes.InvalidCredentials);
         }
 
-        var signedIn = await users.FindByEmailAsync(request.Email.Trim());
-        await audit.WriteAsync(AuditActions.LoginSucceeded, signedIn?.Id, cancellationToken);
+        await audit.WriteAsync(AuditActions.LoginSucceeded, user.Id, cancellationToken);
 
         // The sign-in handler has already written the cookie or the token response.
         return new EmptyResult();
@@ -286,16 +337,104 @@ public sealed partial class AuthController(
         return NoContent();
     }
 
+    /// <summary>A parent or guardian approves a child's account with the code from their email.</summary>
+    [HttpPost("guardian-consent")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> GuardianConsent(GuardianConsentRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.FindByIdAsync(request.UserId.ToString());
+        var token = AuthLinks.DecodeToken(request.Code);
+        if (user is null || token is null || user.GuardianEmail is null)
+        {
+            return InvalidToken();
+        }
+
+        if (user.GuardianConsentedAtUtc is not null)
+        {
+            return NoContent();
+        }
+
+        if (!await users.VerifyUserTokenAsync(user, TokenOptions.DefaultProvider, GuardianConsentPurpose, token))
+        {
+            return InvalidToken();
+        }
+
+        user.GuardianConsentedAtUtc = time.GetUtcNow();
+        await users.UpdateAsync(user);
+        await audit.WriteAsync(AuditActions.GuardianApproved, user.Id, cancellationToken);
+        await SendAsync(AccountEmailKind.GuardianApproved, user, links.SignIn(), cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Sends the approval request to the guardian again. Always returns 202.</summary>
+    [HttpPost("resend-guardian-consent")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    public async Task<ActionResult> ResendGuardianConsent(EmailRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        var user = await users.FindByEmailAsync(request.Email.Trim());
+        if (user is { GuardianEmail: not null } && confirmation.NeedsGuardianConsent(user))
+        {
+            await SendGuardianConsentAsync(user, cancellationToken);
+        }
+
+        return Accepted();
+    }
+
+    /// <summary>Whether a username can still be chosen (usernames are public handles).</summary>
+    [HttpGet("username-available")]
+    [AllowAnonymous]
+    [ProducesResponseType<UsernameAvailabilityResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<UsernameAvailabilityResponse>> UsernameAvailable([FromQuery] string? username, CancellationToken cancellationToken)
+    {
+        var value = Clean(username);
+        if (value is null || !AccountProfileRules.IsValidUsername(value))
+        {
+            return Ok(new UsernameAvailabilityResponse(false));
+        }
+
+        return Ok(new UsernameAvailabilityResponse(!await UsernameTakenAsync(value, null, cancellationToken)));
+    }
+
     private ObjectResult InvalidToken() =>
         ProblemWithCode(StatusCodes.Status400BadRequest, "The link is invalid or has expired.", ProblemCodes.InvalidToken);
 
     private static string NormalizeCode(string code) =>
         code.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
 
-    private async Task AuditFailureAsync(string email, CancellationToken cancellationToken)
+    internal const string GuardianConsentPurpose = "GuardianConsent";
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private ObjectResult UsernameTaken() =>
+        FieldProblem("username", "This username is already taken.", ProblemCodes.UsernameTaken);
+
+    private Task<bool> UsernameTakenAsync(string username, Guid? exceptUserId, CancellationToken cancellationToken)
     {
-        var user = await users.FindByEmailAsync(email.Trim());
-        await audit.WriteAsync(AuditActions.LoginFailed, user?.Id, cancellationToken);
+        var normalized = AccountProfileRules.NormalizeUsername(username);
+        return users.Users.AnyAsync(u => u.NormalizedUsername == normalized && u.Id != exceptUserId, cancellationToken);
+    }
+
+    private async Task<ApplicationUser?> FindByEmailOrUsernameAsync(string identifier, CancellationToken cancellationToken)
+    {
+        var value = identifier.Trim();
+        if (value.Contains('@', StringComparison.Ordinal))
+        {
+            return await users.FindByEmailAsync(value);
+        }
+
+        var normalized = AccountProfileRules.NormalizeUsername(value);
+        return await users.Users.FirstOrDefaultAsync(u => u.NormalizedUsername == normalized, cancellationToken);
+    }
+
+    private async Task SendGuardianConsentAsync(ApplicationUser user, CancellationToken cancellationToken)
+    {
+        var token = await users.GenerateUserTokenAsync(user, TokenOptions.DefaultProvider, GuardianConsentPurpose);
+        await emails.TrySendAsync(AccountEmailKind.GuardianConsent, user.GuardianEmail, user.PreferredLanguage, links.GuardianConsent(user.Id, token), cancellationToken);
     }
 
     private async Task SendConfirmationAsync(ApplicationUser user, CancellationToken cancellationToken)

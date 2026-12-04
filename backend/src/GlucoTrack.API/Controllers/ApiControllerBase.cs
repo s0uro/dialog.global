@@ -23,6 +23,15 @@ public abstract class ApiControllerBase : ControllerBase
     }
 
     /// <summary>Maps Identity errors (e.g. weak password) to a validation problem keyed by field, with codes for clients.</summary>
+    /// <summary>400 with a field error and a stable code, e.g. a username that is already taken.</summary>
+    protected ObjectResult FieldProblem(string field, string message, string code)
+    {
+        ModelState.AddModelError(field, message);
+        var problem = ProblemDetailsFactory.CreateValidationProblemDetails(HttpContext, ModelState, StatusCodes.Status400BadRequest);
+        problem.Extensions["code"] = code;
+        return new ObjectResult(problem) { StatusCode = StatusCodes.Status400BadRequest, ContentTypes = { "application/problem+json" } };
+    }
+
     protected ActionResult IdentityValidationProblem(IdentityResult result, string field)
     {
         foreach (var error in result.Errors)

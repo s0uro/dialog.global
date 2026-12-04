@@ -18,6 +18,16 @@ internal sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Ap
         builder.Property(u => u.PasswordHash).HasMaxLength(512);
         builder.Property(u => u.SecurityStamp).HasMaxLength(64);
         builder.Property(u => u.ConcurrencyStamp).HasMaxLength(64);
+        builder.Property(u => u.Username).HasMaxLength(30);
+        builder.Property(u => u.NormalizedUsername).HasMaxLength(30);
+        builder.Property(u => u.FirstName).HasMaxLength(100);
+        builder.Property(u => u.LastName).HasMaxLength(100);
+        builder.Property(u => u.GuardianEmail).HasMaxLength(256);
+
+        // Enforced in the database too, so two simultaneous registrations cannot both succeed.
+        builder.HasIndex(u => u.NormalizedUsername).IsUnique().HasFilter("normalized_username IS NOT NULL");
+        builder.HasIndex(u => u.NormalizedEmail).IsUnique().HasDatabaseName("ix_users_normalized_email_unique")
+            .HasFilter("normalized_email IS NOT NULL");
     }
 }
 

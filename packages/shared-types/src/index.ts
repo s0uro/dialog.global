@@ -50,6 +50,13 @@ export interface CurrentUser {
   preferredLanguage: SupportedLanguage;
   twoFactorEnabled: boolean;
   createdAtUtc: string;
+  username?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  /** International format, e.g. "+306900000000". */
+  phoneNumber?: string | null;
+  /** YYYY-MM-DD; set at registration only. */
+  dateOfBirth?: string | null;
 }
 
 /** Token pair returned by POST /api/v1/auth/login (without cookies) and /auth/refresh. */
@@ -82,9 +89,29 @@ export interface RegisterInput {
   password: string;
   displayName?: string;
   preferredLanguage: SupportedLanguage;
+  /** 3–30 letters, digits, dots or underscores; unique (case-insensitive). */
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  /** Optional; international format (spaces allowed). */
+  phoneNumber?: string;
+  /** YYYY-MM-DD. Below the consent age (15) `guardianEmail` is required. */
+  dateOfBirth?: string;
+  guardianEmail?: string;
+}
+
+/** PUT /users/me/profile. Date of birth and guardian cannot be changed. */
+export interface UpdateProfileInput {
+  username?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  phoneNumber?: string | null;
+  displayName?: string | null;
+  preferredLanguage: SupportedLanguage;
 }
 
 export interface LoginInput {
+  /** Email address or username. */
   email: string;
   password: string;
   rememberMe?: boolean;
@@ -104,6 +131,8 @@ export const AUTH_PROBLEM_CODES = [
   'auth.invalid_password',
   'auth.mfa_already_enabled',
   'auth.mfa_not_enabled',
+  'auth.guardian_consent_required',
+  'auth.username_taken',
 ] as const;
 export type AuthProblemCode = (typeof AUTH_PROBLEM_CODES)[number];
 

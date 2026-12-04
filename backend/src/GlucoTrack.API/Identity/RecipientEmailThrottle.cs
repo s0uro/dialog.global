@@ -23,7 +23,8 @@ public sealed class RecipientEmailThrottle(TimeProvider time, IConfiguration con
 
     /// <summary>Emails that an anonymous caller can cause to be sent to any address.</summary>
     public static bool AppliesTo(AccountEmailKind kind) =>
-        kind is AccountEmailKind.ConfirmEmail or AccountEmailKind.ResetPassword or AccountEmailKind.AlreadyRegistered;
+        kind is AccountEmailKind.ConfirmEmail or AccountEmailKind.ResetPassword or AccountEmailKind.AlreadyRegistered
+            or AccountEmailKind.GuardianConsent;
 
     /// <summary>Records a send and returns true, or returns false when the address reached its limit.</summary>
     public bool TryAcquire(string email)

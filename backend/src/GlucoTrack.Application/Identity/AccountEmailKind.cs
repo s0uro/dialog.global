@@ -12,6 +12,10 @@ public enum AccountEmailKind
     PasswordChanged = 6,
     MfaEnabled = 7,
     MfaDisabled = 8,
+    /// <summary>Sent to a parent or guardian to approve a child's account.</summary>
+    GuardianConsent = 9,
+    /// <summary>Sent to the child when the guardian approved the account.</summary>
+    GuardianApproved = 10,
 }
 
 /// <summary>Builds localized account emails (English/Greek).</summary>
