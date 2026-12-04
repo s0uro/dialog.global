@@ -59,6 +59,54 @@ internal sealed class AccountEmailComposer : IAccountEmailComposer
             "Ο λογαριασμός σας στο DIALOG και οι πληροφορίες υγείας που περιείχε έχουν διαγραφεί.",
             null,
             "Αν δεν το ζητήσατε εσείς, επικοινωνήστε μαζί μας αμέσως."),
+        [(AccountEmailKind.Welcome, "en")] = new(
+            "Welcome to DIALOG",
+            "Your account is ready",
+            "Your email address is confirmed. You can now sign in and start recording your readings, meals and preferences. DIALOG helps you keep track; it does not give medical advice.",
+            "Sign in",
+            "Questions? Reply through the contact form on our website."),
+        [(AccountEmailKind.Welcome, "el")] = new(
+            "Καλώς ήρθατε στο DIALOG",
+            "Ο λογαριασμός σας είναι έτοιμος",
+            "Η διεύθυνση email σας επιβεβαιώθηκε. Μπορείτε πλέον να συνδεθείτε και να καταγράφετε μετρήσεις, γεύματα και προτιμήσεις. Το DIALOG σας βοηθά να κρατάτε αρχείο· δεν παρέχει ιατρικές συμβουλές.",
+            "Σύνδεση",
+            "Απορίες; Γράψτε μας μέσω της φόρμας επικοινωνίας στην ιστοσελίδα μας."),
+        [(AccountEmailKind.PasswordChanged, "en")] = new(
+            "Your DIALOG password was changed",
+            "Password changed",
+            "The password of your DIALOG account was just changed. Other signed-in devices have been signed out.",
+            "Reset password",
+            "If you did not make this change, reset your password now and contact us."),
+        [(AccountEmailKind.PasswordChanged, "el")] = new(
+            "Ο κωδικός σας στο DIALOG άλλαξε",
+            "Ο κωδικός άλλαξε",
+            "Ο κωδικός πρόσβασης του λογαριασμού σας στο DIALOG μόλις άλλαξε. Οι άλλες συνδεδεμένες συσκευές αποσυνδέθηκαν.",
+            "Επαναφορά κωδικού",
+            "Αν δεν κάνατε εσείς αυτή την αλλαγή, επαναφέρετε τον κωδικό σας τώρα και επικοινωνήστε μαζί μας."),
+        [(AccountEmailKind.MfaEnabled, "en")] = new(
+            "Two-step verification is on",
+            "Two-step verification enabled",
+            "Two-step verification was turned on for your DIALOG account. Keep your recovery codes somewhere safe.",
+            null,
+            "If you did not make this change, reset your password and contact us immediately."),
+        [(AccountEmailKind.MfaEnabled, "el")] = new(
+            "Η επαλήθευση δύο βημάτων ενεργοποιήθηκε",
+            "Επαλήθευση δύο βημάτων ενεργή",
+            "Η επαλήθευση δύο βημάτων ενεργοποιήθηκε για τον λογαριασμό σας στο DIALOG. Φυλάξτε τους κωδικούς ανάκτησης σε ασφαλές σημείο.",
+            null,
+            "Αν δεν κάνατε εσείς αυτή την αλλαγή, επαναφέρετε τον κωδικό σας και επικοινωνήστε μαζί μας αμέσως."),
+        [(AccountEmailKind.MfaDisabled, "en")] = new(
+            "Two-step verification was turned off",
+            "Two-step verification disabled",
+            "Two-step verification was turned off for your DIALOG account. Your account is now protected by your password only.",
+            "Reset password",
+            "If you did not make this change, reset your password now and contact us."),
+        [(AccountEmailKind.MfaDisabled, "el")] = new(
+            "Η επαλήθευση δύο βημάτων απενεργοποιήθηκε",
+            "Επαλήθευση δύο βημάτων ανενεργή",
+            "Η επαλήθευση δύο βημάτων απενεργοποιήθηκε για τον λογαριασμό σας στο DIALOG. Ο λογαριασμός προστατεύεται πλέον μόνο από τον κωδικό σας.",
+            "Επαναφορά κωδικού",
+            "Αν δεν κάνατε εσείς αυτή την αλλαγή, επαναφέρετε τον κωδικό σας τώρα και επικοινωνήστε μαζί μας."),
     };
 
     public EmailMessage Compose(AccountEmailKind kind, string recipient, string language, Uri? link)

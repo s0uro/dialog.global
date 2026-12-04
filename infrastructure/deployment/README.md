@@ -1,16 +1,11 @@
 # Deployment
 
-The production backend is being moved to Oracle Cloud Infrastructure (Always Free VM with Docker,
-Caddy and self-hosted PostgreSQL). The audit and plan live in [`docs/deployment/`](../../docs/deployment/).
+Demo setup: API on Render, database on Neon, email through Brevo, web on Vercel. Step-by-step
+instructions are in [`docs/deployment/DEPLOYMENT_GUIDE.md`](../../docs/deployment/DEPLOYMENT_GUIDE.md).
 
-The earlier free setup (Render web service, Neon PostgreSQL, deploy and keep-awake workflows) was
-removed from the repository on 2026-12-04. It held no user data.
-
-Until the new deployment exists:
-
-- Web: Vercel builds `apps/web` from `vercel.json` (static site with SPA fallback). It has no API
-  behind it yet, so sign-in and data screens show a service-unavailable state.
-- Local full stack: `docker compose up --build` (see the root `docker-compose.yml`).
-
-`infrastructure/database/bootstrap-app-role.sql` creates or updates the least-privileged runtime
-role `glucotrack_app` on an existing database (for example after a restore). It is idempotent.
+- `render.yaml`: Render Blueprint. Only three values (`DATABASE_URL`, `BREVO_API_KEY`,
+  `BREVO_SENDER_EMAIL`) are entered by hand.
+- Local full stack: `docker compose up --build` (root `docker-compose.yml`).
+- `infrastructure/database/bootstrap-app-role.sql` creates or updates the least-privileged runtime
+  role `glucotrack_app` on an existing database. It is not used by the demo setup (see the guide's
+  limits).

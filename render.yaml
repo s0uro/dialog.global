@@ -1,0 +1,52 @@
+# Render Blueprint for the DIALOG API (free plan, Frankfurt) — demo with synthetic data only.
+#
+# Only three values are entered by hand in the Render dashboard (marked `sync: false`), each pasted
+# exactly as the provider shows it:
+#   DATABASE_URL        Neon → Connect → connection string (pooling off), postgresql://…
+#   BREVO_API_KEY       Brevo → SMTP & API → API keys → Generate (starts with xkeysib-)
+#   BREVO_SENDER_EMAIL  the sender address verified in Brevo
+#
+# Every push to main that changes the backend redeploys. On startup the API applies database
+# migrations itself (Database__MigrateOnStartup), so no separate deploy step or GitHub secret is
+# needed. If DATABASE_URL is wrong the new version fails to start and Render keeps the old one.
+services:
+  - type: web
+    name: dialog-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+        - infrastructure/docker/api.Dockerfile
+        - render.yaml
+    # Liveness only: a readiness probe would query the database every few seconds and keep the
+    # free Neon database from ever suspending.
+    healthCheckPath: /health/live
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: DIALOG
+      - key: FRONTEND_ORIGIN
+        value: https://dialogglobal.vercel.app
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__MigrateOnStartup
+        value: 'true'
+      # Session cookies, tokens and email links are signed with keys stored in PostgreSQL
+      # (the free plan has no persistent disk).
+      - key: DataProtection__UseDatabase
+        value: 'true'
+      # Requests arrive through the Vercel rewrite and Render's edge (two proxies).
+      - key: ReverseProxy__TrustForwardedHeaders
+        value: 'true'
+      - key: ReverseProxy__ForwardLimit
+        value: '2'

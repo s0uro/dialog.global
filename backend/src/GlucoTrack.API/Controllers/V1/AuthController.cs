@@ -26,12 +26,10 @@ public sealed partial class AuthController(
     UserManager<ApplicationUser> users,
     SignInManager<ApplicationUser> signIn,
     IOptionsMonitor<BearerTokenOptions> bearerOptions,
-    IAccountEmailComposer emails,
-    IEmailSender emailSender,
+    AccountEmailDispatcher emails,
     IAuditLogger audit,
     AuthLinks links,
-    TimeProvider time,
-    ILogger<AuthController> logger) : ApiControllerBase
+    TimeProvider time) : ApiControllerBase
 {
     /// <summary>Creates an account and sends a confirmation email. Always returns 202.</summary>
     [HttpPost("register")]
@@ -105,6 +103,7 @@ public sealed partial class AuthController(
         }
 
         await audit.WriteAsync(AuditActions.EmailConfirmed, user.Id, cancellationToken);
+        await SendAsync(AccountEmailKind.Welcome, user, links.SignIn(), cancellationToken);
         return NoContent();
     }
 
@@ -283,6 +282,7 @@ public sealed partial class AuthController(
 
         await users.ResetAccessFailedCountAsync(user);
         await audit.WriteAsync(AuditActions.PasswordReset, user.Id, cancellationToken);
+        await SendAsync(AccountEmailKind.PasswordChanged, user, links.ForgotPassword(), cancellationToken);
         return NoContent();
     }
 
@@ -304,25 +304,8 @@ public sealed partial class AuthController(
         await SendAsync(AccountEmailKind.ConfirmEmail, user, links.ConfirmEmail(user.Id, token), cancellationToken);
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types",
-        Justification = "Email delivery failures must not reveal account existence or fail the request; the user can request a new email.")]
-    private async Task SendAsync(AccountEmailKind kind, ApplicationUser user, Uri? link, CancellationToken cancellationToken)
-    {
-        if (user.Email is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await emailSender.SendAsync(emails.Compose(kind, user.Email, user.PreferredLanguage, link), cancellationToken);
-        }
-        catch (Exception exception)
-        {
-            LogEmailFailure(logger, exception, kind);
-        }
-    }
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Failed to send {Kind} email")]
-    private static partial void LogEmailFailure(ILogger logger, Exception exception, AccountEmailKind kind);
+    // Delivery failures are logged by the dispatcher and never fail the request or reveal whether
+    // an account exists; the user can always ask for a new email.
+    private Task SendAsync(AccountEmailKind kind, ApplicationUser user, Uri? link, CancellationToken cancellationToken) =>
+        emails.TrySendAsync(kind, user.Email, user.PreferredLanguage, link, cancellationToken);
 }

@@ -1,5 +1,9 @@
 # DIALOG — Free-tier deployment architecture (demo)
 
+> **Not pursued (2026-12-04):** Oracle Cloud could not be used. The demo runs on Render, Neon and
+> Brevo instead. See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). This plan is kept for a later
+> move to a VM.
+
 Status: plan (phase 2). Applies to an **online demo with synthetic data only**. See
 [INFRASTRUCTURE_AUDIT.md](INFRASTRUCTURE_AUDIT.md) for the starting point and the verified
 free-tier limits.

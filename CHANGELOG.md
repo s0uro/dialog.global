@@ -4,10 +4,25 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
-### Removed
+### Changed
 
-- Render/Neon hosting configuration (`render.yaml`, deploy and keep-awake workflows, Vercel
-  rewrites to Render) in favour of the planned Oracle Cloud deployment. No user data existed.
+- Deployment simplified to Render + Neon + Brevo with three hand-entered values:
+  - `DATABASE_URL` is accepted exactly as Neon shows it (a `postgresql://` URI).
+  - Brevo is configured through `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`.
+  - Migrations can run at startup (`Database__MigrateOnStartup`) for single-instance demo hosts.
+  - The GitHub deploy and keep-awake workflows were removed. See
+    `docs/deployment/DEPLOYMENT_GUIDE.md`.
+
+### Added
+
+- Email through the Brevo transactional HTTP API, with retries for network errors, 429 and 5xx.
+  SMTP is still supported.
+- Welcome email after confirmation, and security notifications for password changes and for
+  enabling or disabling two-step verification (English and Greek).
+
+### Fixed
+
+- A failed "account deleted" email no longer turns a completed account deletion into an error.
 
 ### Performance
 

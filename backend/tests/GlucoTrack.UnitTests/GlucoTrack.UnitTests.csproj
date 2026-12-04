@@ -12,6 +12,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <ProjectReference Include="..\..\src\GlucoTrack.Domain\GlucoTrack.Domain.csproj" />
     <ProjectReference Include="..\..\src\GlucoTrack.Application\GlucoTrack.Application.csproj" />
+    <ProjectReference Include="..\..\src\GlucoTrack.Infrastructure\GlucoTrack.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

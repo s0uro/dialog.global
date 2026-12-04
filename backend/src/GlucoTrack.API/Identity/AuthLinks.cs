@@ -30,6 +30,8 @@ public sealed class AuthLinks(IConfiguration configuration)
 
     public Uri ForgotPassword() => new(BaseUrl, "forgot-password");
 
+    public Uri SignIn() => new(BaseUrl, "login");
+
     private Uri Build(string path, Dictionary<string, string?> query) =>
         new(QueryHelpers.AddQueryString(new Uri(BaseUrl, path).ToString(), query));
 }

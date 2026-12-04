@@ -39,13 +39,18 @@ public static class DependencyInjection
 
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddSingleton<IAccountEmailComposer, AccountEmailComposer>();
-        if (string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:Smtp:Host"]))
+        // Provider precedence: Brevo HTTP API, then SMTP, otherwise delivery is disabled (logged).
+        if (!string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:Brevo:ApiKey"]))
         {
-            services.AddSingleton<IEmailSender, DisabledEmailSender>();
+            services.AddHttpClient<IEmailSender, BrevoApiEmailSender>(client => client.Timeout = TimeSpan.FromSeconds(15));
+        }
+        else if (!string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:Smtp:Host"]))
+        {
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
         }
         else
         {
-            services.AddSingleton<IEmailSender, SmtpEmailSender>();
+            services.AddSingleton<IEmailSender, DisabledEmailSender>();
         }
 
         services.AddHealthChecks()

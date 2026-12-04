@@ -17,8 +17,8 @@ namespace GlucoTrack.API.Controllers.V1;
 public sealed class UsersController(
     UserManager<ApplicationUser> users,
     SignInManager<ApplicationUser> signIn,
-    IAccountEmailComposer emails,
-    IEmailSender emailSender,
+    AccountEmailDispatcher emails,
+    AuthLinks links,
     IAuditLogger audit,
     UrlEncoder urlEncoder) : ApiControllerBase
 {
@@ -66,6 +66,7 @@ public sealed class UsersController(
 
         await RefreshCookieIfUsedAsync(user);
         await audit.WriteAsync(AuditActions.PasswordChanged, user.Id, cancellationToken);
+        await emails.TrySendAsync(AccountEmailKind.PasswordChanged, user.Email, user.PreferredLanguage, links.ForgotPassword(), cancellationToken);
         return NoContent();
     }
 
@@ -142,6 +143,7 @@ public sealed class UsersController(
         var codes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryCodeCount) ?? [];
         await RefreshCookieIfUsedAsync(user);
         await audit.WriteAsync(AuditActions.MfaEnabled, user.Id, cancellationToken);
+        await emails.TrySendAsync(AccountEmailKind.MfaEnabled, user.Email, user.PreferredLanguage, null, cancellationToken);
         return Ok(new RecoveryCodesResponse([.. codes]));
     }
 
@@ -167,6 +169,7 @@ public sealed class UsersController(
         await users.ResetAuthenticatorKeyAsync(user);
         await RefreshCookieIfUsedAsync(user);
         await audit.WriteAsync(AuditActions.MfaDisabled, user.Id, cancellationToken);
+        await emails.TrySendAsync(AccountEmailKind.MfaDisabled, user.Email, user.PreferredLanguage, links.ForgotPassword(), cancellationToken);
         return NoContent();
     }
 
@@ -227,10 +230,8 @@ public sealed class UsersController(
 
         await signIn.SignOutAsync();
         await audit.WriteAsync(AuditActions.AccountDeleted, id, cancellationToken);
-        if (email is not null)
-        {
-            await emailSender.SendAsync(emails.Compose(AccountEmailKind.AccountDeleted, email, language, null), cancellationToken);
-        }
+        // A delivery failure must not turn a completed deletion into an error response.
+        await emails.TrySendAsync(AccountEmailKind.AccountDeleted, email, language, null, cancellationToken);
 
         return NoContent();
     }

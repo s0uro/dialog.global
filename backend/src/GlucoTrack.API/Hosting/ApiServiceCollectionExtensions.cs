@@ -72,6 +72,7 @@ internal static class ApiServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.AddSingleton<GlucoTrack.API.Identity.AuthLinks>();
+        services.AddScoped<GlucoTrack.API.Identity.AccountEmailDispatcher>();
         services.AddGlucoTrackIdentity(configuration, environment);
 
         AddRateLimiting(services, configuration);

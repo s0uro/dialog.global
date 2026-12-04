@@ -1,10 +1,14 @@
 using GlucoTrack.API.Hosting;
 using GlucoTrack.Application;
 using GlucoTrack.Infrastructure;
+using GlucoTrack.Infrastructure.Configuration;
 using GlucoTrack.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Short hosting variables (DATABASE_URL, BREVO_API_KEY, ...) pasted as providers show them.
+builder.Configuration.AddHostingEnvironmentAliases(builder.Configuration);
 
 builder.WebHost.ConfigureKestrel(kestrel =>
 {
@@ -29,6 +33,15 @@ if (args.Contains("migrate", StringComparer.OrdinalIgnoreCase))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<GlucoTrackDbContext>().Database.MigrateAsync().ConfigureAwait(false);
     return;
+}
+
+// Single-instance hosts without a separate deploy step (e.g. a free Render service) can apply
+// migrations at startup instead. The connection then needs schema-change rights, so this is only
+// for demo deployments with synthetic data; see docs/deployment/DEPLOYMENT_GUIDE.md.
+if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<GlucoTrackDbContext>().Database.MigrateAsync().ConfigureAwait(false);
 }
 
 app.UseGlucoTrackPipeline();

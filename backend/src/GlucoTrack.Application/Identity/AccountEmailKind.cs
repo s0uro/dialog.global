@@ -8,6 +8,10 @@ public enum AccountEmailKind
     ResetPassword = 2,
     AlreadyRegistered = 3,
     AccountDeleted = 4,
+    Welcome = 5,
+    PasswordChanged = 6,
+    MfaEnabled = 7,
+    MfaDisabled = 8,
 }
 
 /// <summary>Builds localized account emails (English/Greek).</summary>
