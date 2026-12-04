@@ -11,20 +11,28 @@ namespace GlucoTrack.Infrastructure.Configuration;
 /// <item><c>BREVO_API_KEY</c>, <c>BREVO_SENDER_EMAIL</c>, <c>BREVO_SENDER_NAME</c>.</item>
 /// <item><c>FRONTEND_ORIGIN</c>: public web address used in email links.</item>
 /// </list>
-/// Explicit ASP.NET keys (e.g. <c>ConnectionStrings__GlucoTrack</c>) always win over these aliases.
+/// An alias overrides defaults from appsettings.json, but an explicit ASP.NET environment variable
+/// (e.g. <c>ConnectionStrings__GlucoTrack</c>, <c>Email__FromAddress</c>) always wins over it.
 /// </summary>
 public static class HostingEnvironmentAliases
 {
-    public static IConfigurationBuilder AddHostingEnvironmentAliases(this IConfigurationBuilder builder, IConfiguration current)
+    public static IConfigurationBuilder AddHostingEnvironmentAliases(
+        this IConfigurationBuilder builder,
+        IConfiguration current,
+        Func<string, string?>? environment = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(current);
+        environment ??= Environment.GetEnvironmentVariable;
 
         var values = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         void Alias(string alias, string key, Func<string, string>? convert = null)
         {
             var value = current[alias];
-            if (!string.IsNullOrWhiteSpace(value) && string.IsNullOrWhiteSpace(current[key]))
+            // Only an explicit environment variable for the target key blocks the alias; values that
+            // merely come from appsettings.json defaults (e.g. a placeholder sender) are replaced.
+            var explicitValue = environment(key.Replace(":", "__", StringComparison.Ordinal));
+            if (!string.IsNullOrWhiteSpace(value) && string.IsNullOrWhiteSpace(explicitValue))
             {
                 values[key] = convert is null ? value.Trim() : convert(value.Trim());
             }

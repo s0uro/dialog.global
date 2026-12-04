@@ -38,22 +38,32 @@ public sealed class HostingEnvironmentAliasesTests
     }
 
     [Fact]
-    public void Maps_aliases_but_never_overrides_explicit_settings()
+    public void Aliases_replace_appsettings_defaults_but_not_explicit_environment_variables()
     {
+        // As on Render: appsettings.json supplies placeholders, the dashboard supplies aliases.
         var current = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
+            ["ConnectionStrings:GlucoTrack"] = "",
+            ["Email:FromAddress"] = "no-reply@glucotrack.local",
+            ["Email:FromName"] = "Explicit",
+            ["App:PublicWebBaseUrl"] = "http://localhost:8080",
             ["DATABASE_URL"] = "postgresql://u:p@h/db",
             ["BREVO_API_KEY"] = " key ",
-            ["BREVO_SENDER_EMAIL"] = "no-reply@example.test",
-            ["Email:FromName"] = "Explicit",
+            ["BREVO_SENDER_EMAIL"] = "sender@example.test",
             ["BREVO_SENDER_NAME"] = "Alias",
+            ["FRONTEND_ORIGIN"] = "https://web.example.test",
         }).Build();
+        var environment = new Dictionary<string, string?> { ["Email__FromName"] = "Explicit" };
 
-        var config = new ConfigurationBuilder().AddConfiguration(current).AddHostingEnvironmentAliases(current).Build();
+        var config = new ConfigurationBuilder()
+            .AddConfiguration(current)
+            .AddHostingEnvironmentAliases(current, name => environment.GetValueOrDefault(name))
+            .Build();
 
         Assert.StartsWith("Host=h;", config.GetConnectionString("GlucoTrack"), StringComparison.Ordinal);
         Assert.Equal("key", config["Email:Brevo:ApiKey"]);
-        Assert.Equal("no-reply@example.test", config["Email:FromAddress"]);
+        Assert.Equal("sender@example.test", config["Email:FromAddress"]);
+        Assert.Equal("https://web.example.test", config["App:PublicWebBaseUrl"]);
         Assert.Equal("Explicit", config["Email:FromName"]);
     }
 }
