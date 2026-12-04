@@ -8,6 +8,7 @@ using GlucoTrack.Application.Identity;
 using GlucoTrack.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace GlucoTrack.API.Controllers.V1;
 
@@ -45,6 +46,7 @@ public sealed class UsersController(
 
     /// <summary>Changes the password. Other sessions are signed out; this session stays signed in.</summary>
     [HttpPut("password")]
+    [EnableRateLimiting(Hosting.ApiServiceCollectionExtensions.PasswordConfirmationRateLimitPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
@@ -56,12 +58,16 @@ public sealed class UsersController(
             return Unauthorized();
         }
 
+        // Verify the current password first so failures count toward lockout.
+        if (await ConfirmPasswordAsync(user, request.CurrentPassword) is { } refused)
+        {
+            return refused;
+        }
+
         var result = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
         if (!result.Succeeded)
         {
-            return result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
-                ? ProblemWithCode(StatusCodes.Status400BadRequest, "The current password is incorrect.", ProblemCodes.InvalidPassword)
-                : IdentityValidationProblem(result, nameof(ChangePasswordRequest.NewPassword));
+            return IdentityValidationProblem(result, nameof(ChangePasswordRequest.NewPassword));
         }
 
         await RefreshCookieIfUsedAsync(user);
@@ -149,6 +155,7 @@ public sealed class UsersController(
 
     /// <summary>Disables MFA after confirming the password, and removes the authenticator key.</summary>
     [HttpPost("mfa/disable")]
+    [EnableRateLimiting(Hosting.ApiServiceCollectionExtensions.PasswordConfirmationRateLimitPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult> DisableMfa(PasswordConfirmationRequest request, CancellationToken cancellationToken)
@@ -160,9 +167,9 @@ public sealed class UsersController(
             return Unauthorized();
         }
 
-        if (!await users.CheckPasswordAsync(user, request.Password))
+        if (await ConfirmPasswordAsync(user, request.Password) is { } refused)
         {
-            return ProblemWithCode(StatusCodes.Status400BadRequest, "The password is incorrect.", ProblemCodes.InvalidPassword);
+            return refused;
         }
 
         await users.SetTwoFactorEnabledAsync(user, false);
@@ -175,6 +182,7 @@ public sealed class UsersController(
 
     /// <summary>Replaces all recovery codes with new ones (old codes stop working).</summary>
     [HttpPost("mfa/recovery-codes")]
+    [EnableRateLimiting(Hosting.ApiServiceCollectionExtensions.PasswordConfirmationRateLimitPolicy)]
     [ProducesResponseType<RecoveryCodesResponse>(StatusCodes.Status200OK)]
     public async Task<ActionResult<RecoveryCodesResponse>> RegenerateRecoveryCodes(PasswordConfirmationRequest request, CancellationToken cancellationToken)
     {
@@ -185,9 +193,9 @@ public sealed class UsersController(
             return Unauthorized();
         }
 
-        if (!await users.CheckPasswordAsync(user, request.Password))
+        if (await ConfirmPasswordAsync(user, request.Password) is { } refused)
         {
-            return ProblemWithCode(StatusCodes.Status400BadRequest, "The password is incorrect.", ProblemCodes.InvalidPassword);
+            return refused;
         }
 
         if (!user.TwoFactorEnabled)
@@ -205,6 +213,7 @@ public sealed class UsersController(
     /// This cannot be undone.
     /// </summary>
     [HttpDelete]
+    [EnableRateLimiting(Hosting.ApiServiceCollectionExtensions.PasswordConfirmationRateLimitPolicy)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult> Delete(PasswordConfirmationRequest request, CancellationToken cancellationToken)
@@ -216,9 +225,9 @@ public sealed class UsersController(
             return Unauthorized();
         }
 
-        if (!await users.CheckPasswordAsync(user, request.Password))
+        if (await ConfirmPasswordAsync(user, request.Password) is { } refused)
         {
-            return ProblemWithCode(StatusCodes.Status400BadRequest, "The password is incorrect.", ProblemCodes.InvalidPassword);
+            return refused;
         }
 
         var (email, language, id) = (user.Email, user.PreferredLanguage, user.Id);
@@ -235,6 +244,32 @@ public sealed class UsersController(
 
         return NoContent();
     }
+
+    /// <summary>
+    /// Re-checks the password for a sensitive action. Wrong passwords count toward the same lockout
+    /// as sign-in, so a stolen session cannot be used to guess the password.
+    /// </summary>
+    private async Task<ObjectResult?> ConfirmPasswordAsync(ApplicationUser user, string password)
+    {
+        if (await users.IsLockedOutAsync(user))
+        {
+            return LockedOut();
+        }
+
+        if (await users.CheckPasswordAsync(user, password))
+        {
+            await users.ResetAccessFailedCountAsync(user);
+            return null;
+        }
+
+        await users.AccessFailedAsync(user);
+        return await users.IsLockedOutAsync(user)
+            ? LockedOut()
+            : ProblemWithCode(StatusCodes.Status400BadRequest, "The password is incorrect.", ProblemCodes.InvalidPassword);
+    }
+
+    private ObjectResult LockedOut() =>
+        ProblemWithCode(StatusCodes.Status400BadRequest, "Too many incorrect passwords. Try again later.", ProblemCodes.LockedOut);
 
     private async Task RefreshCookieIfUsedAsync(ApplicationUser user)
     {

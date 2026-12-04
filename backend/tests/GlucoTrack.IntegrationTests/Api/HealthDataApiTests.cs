@@ -171,6 +171,55 @@ public sealed partial class HealthDataApiTests(PostgresFixture postgres) : IDisp
     }
 
     [Fact]
+    public async Task Users_cannot_see_or_change_each_others_meals()
+    {
+        var (alice, _) = await SignedInUserAsync();
+        var (bob, _) = await SignedInUserAsync();
+        using var _a = alice;
+        using var _b = bob;
+        var at = DateTimeOffset.UtcNow.AddMinutes(-30);
+        var create = await alice.PostAsJsonAsync(U("/api/v1/meals"), new { eatenAt = at, type = "lunch", items = new[] { new { name = "Rice", carbohydratesGrams = 45m } } });
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var id = (await Json(create)).GetProperty("id").GetGuid();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync(U($"/api/v1/meals/{id}"))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.PutAsJsonAsync(U($"/api/v1/meals/{id}"), new { eatenAt = at, type = "snack", items = new[] { new { name = "X", carbohydratesGrams = 1m } } })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.DeleteAsync(U($"/api/v1/meals/{id}"))).StatusCode);
+        Assert.Equal(0, (await Json(await bob.GetAsync(U("/api/v1/meals")))).GetProperty("totalCount").GetInt32());
+        Assert.Equal(0, (await Json(await bob.GetAsync(U("/api/v1/meals/daily-totals")))).GetProperty("mealCount").GetInt32());
+        Assert.Equal(0, (await Json(await bob.GetAsync(U("/api/v1/dashboard")))).GetProperty("todayNutrition").GetProperty("mealCount").GetInt32());
+
+        var mine = await Json(await alice.GetAsync(U($"/api/v1/meals/{id}")));
+        Assert.Equal("lunch", mine.GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public async Task Profile_preferences_consents_and_dashboard_belong_to_the_caller_only()
+    {
+        var (alice, _) = await SignedInUserAsync();
+        var (bob, _) = await SignedInUserAsync();
+        using var _a = alice;
+        using var _b = bob;
+
+        Assert.Equal(HttpStatusCode.OK, (await alice.PutAsJsonAsync(U("/api/v1/users/me/health-profile"), new { diabetesType = "type1", diagnosisYear = 2010, birthYear = 1990, usesInsulin = true, usesGlucoseMonitor = true })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await alice.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mmolPerL", targetLow = 4.0m, targetHigh = 9.0m, timeZone = "Europe/Athens" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await alice.PostAsJsonAsync(U("/api/v1/users/me/consents"), new { type = "productEmails", granted = true, version = "2026-12" })).StatusCode);
+        await CreateReading(alice, 150m, "mgPerDl", DateTimeOffset.UtcNow.AddMinutes(-10));
+
+        var profile = await Json(await bob.GetAsync(U("/api/v1/users/me/health-profile")));
+        Assert.True(IsNullOrMissing(profile, "diabetesType"));
+        Assert.Equal("mgPerDl", (await Json(await bob.GetAsync(U("/api/v1/users/me/preferences")))).GetProperty("glucoseUnit").GetString());
+        var consents = await Json(await bob.GetAsync(U("/api/v1/users/me/consents/history")));
+        Assert.Equal(0, consents.GetArrayLength());
+        var dashboard = await Json(await bob.GetAsync(U("/api/v1/dashboard")));
+        Assert.True(IsNullOrMissing(dashboard, "latestReading"));
+        Assert.Equal(0, dashboard.GetProperty("todayStatistics").GetProperty("readingCount").GetInt32());
+
+        // Alice's own data is intact.
+        Assert.Equal("type1", (await Json(await alice.GetAsync(U("/api/v1/users/me/health-profile")))).GetProperty("diabetesType").GetString());
+    }
+
+    [Fact]
     public async Task Statistics_are_withheld_until_enough_readings_then_calculated()
     {
         var (client, _) = await SignedInUserAsync();

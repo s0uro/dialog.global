@@ -29,4 +29,6 @@ COPY --from=build --chown=1654:1654 /data-protection-keys /data-protection-keys
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_RUNNING_IN_CONTAINER=true
 EXPOSE 8080
+# The chiseled image already runs as this non-root user; stated explicitly for scanners and readers.
+USER $APP_UID
 ENTRYPOINT ["dotnet", "GlucoTrack.API.dll"]

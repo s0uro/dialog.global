@@ -32,6 +32,10 @@ internal static class IdentityServiceCollectionExtensions
             dataProtection.PersistKeysToDbContext<GlucoTrackDbContext>();
         }
 
+        // Encrypt the key ring at rest when a certificate is provided (strongly recommended
+        // wherever the key storage is shared, e.g. the database).
+        DataProtectionKeyEncryption.Configure(dataProtection, configuration);
+
         services
             .AddIdentityCore<ApplicationUser>(options =>
             {

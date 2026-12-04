@@ -11,6 +11,7 @@ namespace GlucoTrack.API.Identity;
 public sealed partial class AccountEmailDispatcher(
     IAccountEmailComposer composer,
     IEmailSender sender,
+    RecipientEmailThrottle throttle,
     ILogger<AccountEmailDispatcher> logger)
 {
     [SuppressMessage("Design", "CA1031:Do not catch general exception types",
@@ -19,6 +20,12 @@ public sealed partial class AccountEmailDispatcher(
     {
         if (string.IsNullOrWhiteSpace(email))
         {
+            return;
+        }
+
+        if (RecipientEmailThrottle.AppliesTo(kind) && !throttle.TryAcquire(email))
+        {
+            LogEmailThrottled(logger, kind);
             return;
         }
 
@@ -31,6 +38,9 @@ public sealed partial class AccountEmailDispatcher(
             LogEmailFailure(logger, exception, kind);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Skipped {Kind} email: per-recipient hourly limit reached")]
+    private static partial void LogEmailThrottled(ILogger logger, AccountEmailKind kind);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Failed to send {Kind} email")]
     private static partial void LogEmailFailure(ILogger logger, Exception exception, AccountEmailKind kind);

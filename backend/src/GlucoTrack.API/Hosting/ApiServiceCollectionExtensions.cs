@@ -13,6 +13,7 @@ internal static class ApiServiceCollectionExtensions
 {
     public const string CorsPolicyName = "GlucoTrackClients";
     public const string AuthRateLimitPolicy = "auth";
+    public const string PasswordConfirmationRateLimitPolicy = "password-confirmation";
 
     public static IServiceCollection AddGlucoTrackApi(
         this IServiceCollection services,
@@ -73,6 +74,7 @@ internal static class ApiServiceCollectionExtensions
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.AddSingleton<GlucoTrack.API.Identity.AuthLinks>();
         services.AddScoped<GlucoTrack.API.Identity.AccountEmailDispatcher>();
+        services.AddSingleton<GlucoTrack.API.Identity.RecipientEmailThrottle>();
         services.AddGlucoTrackIdentity(configuration, environment);
 
         AddRateLimiting(services, configuration);
@@ -109,17 +111,47 @@ internal static class ApiServiceCollectionExtensions
         var permitLimit = configuration.GetValue("RateLimiting:PermitsPerMinute", 120);
         var authPermitLimit = configuration.GetValue("RateLimiting:AuthPermitsPerMinute", 10);
 
+        var authGlobalPermitLimit = configuration.GetValue("RateLimiting:AuthGlobalPermitsPerMinute", 300);
+        var confirmationPermitLimit = configuration.GetValue("RateLimiting:PasswordConfirmationsPer15Minutes", 5);
+
         services.AddRateLimiter(limiter =>
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             // Authenticated requests are limited per user, anonymous requests per client address.
-            limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+            var perClient = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     PartitionKey(context),
                     _ => new FixedWindowRateLimiterOptions
                     {
                         PermitLimit = permitLimit,
                         Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                    }));
+            // One shared budget for all credential endpoints, independent of the client address.
+            // The per-address auth policy below can be sidestepped by a client that reaches the
+            // origin directly and forges X-Forwarded-For; this bounds the total rate regardless.
+            var authGlobal = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                IsAuthEndpoint(context.Request.Path)
+                    ? RateLimitPartition.GetFixedWindowLimiter(
+                        "auth:all",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = authGlobalPermitLimit,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0,
+                        })
+                    : RateLimitPartition.GetNoLimiter("none"));
+            limiter.GlobalLimiter = PartitionedRateLimiter.CreateChained(perClient, authGlobal);
+            // Re-entering the password on a signed-in session (change password, disable MFA,
+            // regenerate recovery codes, delete account): a stolen session must not become a
+            // password-guessing oracle.
+            limiter.AddPolicy(PasswordConfirmationRateLimitPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    "confirm:" + PartitionKey(context),
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = confirmationPermitLimit,
+                        Window = TimeSpan.FromMinutes(15),
                         QueueLimit = 0,
                     }));
             // Stricter limit for credential endpoints (brute force, email flooding).
@@ -148,6 +180,15 @@ internal static class ApiServiceCollectionExtensions
                 }).ConfigureAwait(false);
             };
         });
+    }
+
+    private static bool IsAuthEndpoint(PathString path)
+    {
+        // /api/v{n}/auth/...
+        var segments = (path.Value ?? string.Empty).Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return segments.Length >= 3
+            && segments[0].Equals("api", StringComparison.OrdinalIgnoreCase)
+            && segments[2].Equals("auth", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string PartitionKey(HttpContext context)

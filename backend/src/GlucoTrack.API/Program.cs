@@ -44,6 +44,14 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
     await scope.ServiceProvider.GetRequiredService<GlucoTrackDbContext>().Database.MigrateAsync().ConfigureAwait(false);
 }
 
+if (!app.Environment.IsDevelopment()
+    && app.Configuration.GetValue("DataProtection:UseDatabase", false)
+    && string.IsNullOrWhiteSpace(app.Configuration[GlucoTrack.Infrastructure.Identity.DataProtectionKeyEncryption.CertificateKey]))
+{
+    LoggerMessage.Define(LogLevel.Warning, new EventId(1001, "UnencryptedKeyRing"),
+        "Data Protection keys are stored in the database without encryption. Set DataProtection__KeyEncryptionCertificate before storing real data.")(app.Logger, null);
+}
+
 app.UseGlucoTrackPipeline();
 
 await app.RunAsync().ConfigureAwait(false);

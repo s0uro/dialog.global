@@ -21,4 +21,6 @@ RUN dotnet publish src/GlucoTrack.Worker/GlucoTrack.Worker.csproj -c Release -o 
 FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled AS runtime
 WORKDIR /app
 COPY --from=build /app ./
+# The chiseled image already runs as this non-root user; stated explicitly for scanners and readers.
+USER $APP_UID
 ENTRYPOINT ["dotnet", "GlucoTrack.Worker.dll"]
