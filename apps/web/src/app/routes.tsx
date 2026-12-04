@@ -8,6 +8,7 @@ import { LoginPage } from '../features/auth/LoginPage.tsx';
 import { RegisterPage } from '../features/auth/RegisterPage.tsx';
 import { RedirectIfSignedIn, RequireAuth } from '../features/auth/RequireAuth.tsx';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.tsx';
+import { GlucosePage } from '../features/glucose/GlucosePage.tsx';
 import { LandingPage } from '../features/landing/LandingPage.tsx';
 import { LegalPlaceholderPage } from '../features/legal/LegalPlaceholderPage.tsx';
 import { ModulePage } from '../features/modules/ModulePage.tsx';
@@ -48,11 +49,14 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { index: true, element: <OverviewPage />, handle: handle('nav.overview') },
-          ...moduleNav.map((item) => ({
-            path: item.id,
-            element: <ModulePage module={item.id} />,
-            handle: handle(`nav.${item.id}`),
-          })),
+          { path: 'glucose', element: <GlucosePage />, handle: handle('nav.glucose') },
+          ...moduleNav
+            .filter((item) => item.id !== 'glucose')
+            .map((item) => ({
+              path: item.id,
+              element: <ModulePage module={item.id} />,
+              handle: handle(`nav.${item.id}`),
+            })),
           { path: 'settings', element: <SettingsPage />, handle: handle('nav.settings') },
           { path: '*', element: <NotFoundPage /> },
         ],

@@ -30,7 +30,9 @@ export function Table<Row>({ caption, columns, rows, rowKey, empty }: TableProps
         role="region"
         aria-label={typeof caption === 'string' ? caption : undefined}
         tabIndex={0}
-        className="overflow-x-auto"
+        // `relative` makes this the containing block for visually hidden (absolutely
+        // positioned) cell content, which would otherwise escape the scroll area and widen the page.
+        className="relative overflow-x-auto"
       >
         <table className="w-full border-collapse text-body-sm">
           <caption className="px-4 pt-4 pb-2 text-left text-h3 text-navy">{caption}</caption>

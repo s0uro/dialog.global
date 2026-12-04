@@ -6,6 +6,15 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- Web glucose screen: add, edit and delete readings (mg/dL or mmol/L, decimal comma accepted,
+  time, context, note), history with context filter and paging, a chart against the user's
+  target band (marker shapes as well as colours), and a summary shown only with at least five
+  readings, worded as shares of readings. Unit, target range and time zone can be set from the
+  page. English and Greek, axe-checked. The sidebar now lists Glucose as available.
+- API client: preferences and glucose endpoints.
+- Fix: tables no longer widen the page on small screens (visually hidden header text escaped
+  the scroll area).
+
 - Phase 2 backend: health profile (diabetes type, years, insulin/monitor use), glucose unit,
   personal target range and time zone preferences; append-only, audited consent records.
 - Phase 3 backend: glucose readings (CRUD, filters, paging), statistics withheld below five

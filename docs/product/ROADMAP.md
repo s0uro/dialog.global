@@ -38,14 +38,16 @@ GitHub), security foundations, **authentication** (backend + web; mobile sign-in
 
 ## Phase 3 — Dashboard and glucose 🟡
 
-| Item                                                                     | Status | Notes                                         |
-| ------------------------------------------------------------------------ | ------ | --------------------------------------------- |
-| Backend: glucose readings CRUD, filters, paging, ownership               | ✅     | API + integration tests                       |
-| Backend: statistics (≥ 5 readings, no clinical estimates), daily summary | ✅     | Percent of readings, not time in range        |
-| Backend: meal logging with items and daily totals                        | ✅     | Free-text foods; food database awaits licence |
-| Backend: dashboard endpoint                                              | ✅     |                                               |
-| Web/mobile screens, charts against targets                               | ⬜     | Next                                          |
-| Food database                                                            | ⬜     | Licence decision open                         |
+| Item                                                                     | Status | Notes                                           |
+| ------------------------------------------------------------------------ | ------ | ----------------------------------------------- |
+| Backend: glucose readings CRUD, filters, paging, ownership               | ✅     | API + integration tests                         |
+| Backend: statistics (≥ 5 readings, no clinical estimates), daily summary | ✅     | Percent of readings, not time in range          |
+| Backend: meal logging with items and daily totals                        | ✅     | Free-text foods; food database awaits licence   |
+| Backend: dashboard endpoint                                              | ✅     |                                                 |
+| Web glucose screen: log, edit, delete, history, filters, chart, summary  | ✅     | Tests + real-browser check (EN/EL, 390–1366 px) |
+| Web unit and target-range settings                                       | ✅     | On the glucose page                             |
+| Web dashboard and nutrition screens; mobile screens                      | ⬜     | Next                                            |
+| Food database                                                            | ⬜     | Licence decision open                           |
 
 ## Hosting 🟡
 

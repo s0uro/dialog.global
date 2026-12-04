@@ -12,5 +12,115 @@
     "imported": "Imported",
     "cgm": "Continuous glucose monitor"
   },
-  "value": "{{value}} {{unit}}"
+  "value": "{{value}} {{unit}}",
+  "contexts": {
+    "unspecified": "Not specified",
+    "fasting": "Fasting",
+    "beforeMeal": "Before a meal",
+    "afterMeal": "After a meal",
+    "bedtime": "Bedtime",
+    "night": "During the night",
+    "exercise": "Around exercise",
+    "other": "Other"
+  },
+  "range": {
+    "below": "Below your range",
+    "inRange": "In your range",
+    "above": "Above your range"
+  },
+  "page": {
+    "description": "Your glucose readings, compared with the target range you set.",
+    "add": "Add reading",
+    "targets": "Unit and target range",
+    "targetsSummary": "Your target range: {{low}}–{{high}} {{unit}}",
+    "targetsNotSet": "You are using the default range of 70–180 mg/dL. You can set the unit and range agreed with your healthcare team."
+  },
+  "period": {
+    "label": "Period",
+    "days7": "Last 7 days",
+    "days14": "Last 14 days",
+    "days30": "Last 30 days",
+    "days90": "Last 90 days"
+  },
+  "stats": {
+    "title": "Summary",
+    "average": "Average",
+    "lowest": "Lowest",
+    "highest": "Highest",
+    "readings": "Readings",
+    "inRange": "Readings in range",
+    "belowRange": "Below range",
+    "aboveRange": "Above range",
+    "insufficient": "Add at least {{minimum}} readings in this period to see a summary. So far: {{count}}.",
+    "note": "Shares of your readings, not of time. They describe what you recorded and are not a clinical assessment."
+  },
+  "chart": {
+    "title": "Readings over time",
+    "description": "{{count}} readings from {{from}} to {{to}}. The shaded band is your target range. The table below lists every reading.",
+    "empty": "No readings in this period yet.",
+    "target": "Target range",
+    "truncated": "Showing the latest {{shown}} of {{total}} readings in this period."
+  },
+  "history": {
+    "title": "History",
+    "caption": "Glucose readings",
+    "when": "Date and time",
+    "value": "Value",
+    "context": "Context",
+    "status": "Compared with your range",
+    "note": "Note",
+    "source": "Source",
+    "actions": "Actions",
+    "edit": "Edit reading from {{when}}",
+    "delete": "Delete reading from {{when}}",
+    "filterContext": "Context",
+    "allContexts": "All contexts",
+    "emptyTitle": "No readings yet",
+    "emptyBody": "Readings you add will appear here. DIALOG never shows sample data as yours.",
+    "emptyFiltered": "No readings match these filters.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}"
+  },
+  "form": {
+    "addTitle": "Add a glucose reading",
+    "editTitle": "Edit glucose reading",
+    "value": "Value",
+    "unit": "Unit",
+    "measuredAt": "Date and time",
+    "measuredAtHint": "Your device's local time.",
+    "context": "Context",
+    "note": "Note (optional)",
+    "noteHint": "Up to 500 characters.",
+    "save": "Save reading",
+    "saved": "Reading saved.",
+    "future": "The time can't be in the future.",
+    "safety": "DIALOG records what you enter. It does not calculate insulin doses or suggest treatment changes. If a reading worries you, follow the plan agreed with your healthcare team."
+  },
+  "delete": {
+    "title": "Delete this reading?",
+    "body": "The reading from {{when}} ({{value}}) will be removed permanently.",
+    "confirm": "Delete reading",
+    "deleted": "Reading deleted."
+  },
+  "targets": {
+    "title": "Unit and target range",
+    "description": "Use the range agreed with your healthcare team.",
+    "unit": "Display unit",
+    "low": "Lower limit",
+    "high": "Upper limit",
+    "timeZone": "Time zone",
+    "timeZoneHint": "Days in summaries start at midnight in this time zone.",
+    "save": "Save",
+    "invalid": "Choose a lower limit of at least {{min}} and an upper limit of at most {{max}} {{unit}}, at least {{width}} {{unit}} apart.",
+    "order": "The lower limit must be below the upper limit."
+  },
+  "errors": {
+    "load": "Your readings could not be loaded.",
+    "measured_in_future": "The time can't be in the future.",
+    "value_out_of_range": "Enter a plausible value.",
+    "target_range_invalid": "This target range isn't allowed. Check the limits.",
+    "notFound": "This reading no longer exists. It may have been deleted on another device.",
+    "service": "The service isn't available right now. Please try again later."
+  }
 }

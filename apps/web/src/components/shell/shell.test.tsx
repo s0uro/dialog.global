@@ -23,8 +23,8 @@ describe('application shell', () => {
     const nav = within(desktopNav());
 
     expect(nav.getByRole('link', { name: /Overview/ })).toHaveAttribute('aria-current', 'page');
+    expect(nav.getByRole('link', { name: 'Glucose' })).not.toHaveTextContent('Planned');
     for (const name of [
-      'Glucose',
       'Nutrition',
       'Insulin & Medication',
       'Activity',
@@ -52,9 +52,9 @@ describe('application shell', () => {
 
   it('shows the current page in the top bar and the document title', async () => {
     signedIn();
-    const { router } = renderRoute('/app/glucose');
-    await screen.findByRole('heading', { level: 1, name: 'Glucose' });
-    expect(document.title).toBe('Glucose · DIALOG');
+    const { router } = renderRoute('/app/activity');
+    await screen.findByRole('heading', { level: 1, name: 'Activity' });
+    expect(document.title).toBe('Activity · DIALOG');
     await userEvent.setup().click(within(desktopNav()).getByRole('link', { name: /Reports/ }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Reports' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/app/reports');
@@ -81,7 +81,7 @@ describe('application shell', () => {
     expect(localStorage.getItem('dialog.sidebarCollapsed')).toBe('1');
     // Icon-only links keep an accessible name that includes the planned status.
     expect(
-      within(desktopNav()).getByRole('link', { name: 'Glucose (Planned)' }),
+      within(desktopNav()).getByRole('link', { name: 'Nutrition (Planned)' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute(
       'aria-expanded',
@@ -134,7 +134,7 @@ describe('application shell', () => {
 
 describe('shell accessibility', () => {
   for (const language of ['en', 'el']) {
-    for (const path of ['/app', '/app/glucose', '/app/medication', '/app/assistant']) {
+    for (const path of ['/app', '/app/nutrition', '/app/medication', '/app/assistant']) {
       it(`${path} has no axe violations (${language})`, async () => {
         signedIn();
         const { container } = renderRoute(path, { language });

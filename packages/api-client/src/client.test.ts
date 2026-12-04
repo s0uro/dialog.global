@@ -157,3 +157,28 @@ describe('auth endpoints', () => {
     expect(JSON.parse(init.body as string)).toEqual({ password: 'secret' });
   });
 });
+
+describe('glucose endpoints', () => {
+  it('builds list queries from defined values only', async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      jsonResponse(200, { items: [], page: 1, pageSize: 20, totalCount: 0 }),
+    );
+    const client = createApiClient({ baseUrl: '', fetch });
+
+    await client.glucose.list({ from: '2026-12-01T00:00:00.000Z', context: 'fasting', page: 2 });
+
+    expect(fetch.mock.calls[0]?.[0]).toBe(
+      '/api/v1/glucose-readings?from=2026-12-01T00%3A00%3A00.000Z&context=fasting&page=2',
+    );
+  });
+
+  it('encodes reading ids in paths and sends PUT bodies', async () => {
+    const fetch = vi.fn().mockResolvedValue(jsonResponse(200, {}));
+    const client = createApiClient({ baseUrl: '', fetch });
+
+    await client.glucose.update('a/b', { value: 5.5, unit: 'mmolPerL', measuredAt: 'x' });
+
+    expect(fetch.mock.calls[0]?.[0]).toBe('/api/v1/glucose-readings/a%2Fb');
+    expect(fetch.mock.calls[0]?.[1]?.method).toBe('PUT');
+  });
+});

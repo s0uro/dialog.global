@@ -2,6 +2,15 @@ import type {
   AccessTokenResponse,
   AuthenticatorSetup,
   CurrentUser,
+  DailyGlucoseSummary,
+  GlucoseReading,
+  GlucoseStatistics,
+  MeasurementContext,
+  MeasurementSource,
+  Paged,
+  Preferences,
+  SaveGlucoseReadingInput,
+  UpdatePreferencesInput,
   LoginInput,
   MfaStatus,
   ProblemDetails,
@@ -88,6 +97,32 @@ export function createApiClient(options: ApiClientOptions) {
 
   return {
     request,
+    preferences: {
+      get: (signal?: AbortSignal) => request<Preferences>('/users/me/preferences', { signal }),
+      update: (input: UpdatePreferencesInput) =>
+        request<Preferences>('/users/me/preferences', { method: 'PUT', body: input }),
+    },
+    glucose: {
+      list: (query: GlucoseListQuery = {}, signal?: AbortSignal) =>
+        request<Paged<GlucoseReading>>(`/glucose-readings${toQuery(query)}`, { signal }),
+      get: (id: string, signal?: AbortSignal) =>
+        request<GlucoseReading>(`/glucose-readings/${encodeURIComponent(id)}`, { signal }),
+      create: (input: SaveGlucoseReadingInput) =>
+        request<GlucoseReading>('/glucose-readings', { method: 'POST', body: input }),
+      update: (id: string, input: SaveGlucoseReadingInput) =>
+        request<GlucoseReading>(`/glucose-readings/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          body: input,
+        }),
+      delete: (id: string) =>
+        request<void>(`/glucose-readings/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      statistics: (period: PeriodQuery = {}, signal?: AbortSignal) =>
+        request<GlucoseStatistics>(`/glucose-readings/statistics${toQuery(period)}`, { signal }),
+      dailySummary: (period: PeriodQuery = {}, signal?: AbortSignal) =>
+        request<DailyGlucoseSummary>(`/glucose-readings/daily-summary${toQuery(period)}`, {
+          signal,
+        }),
+    },
     system: {
       getInfo: (signal?: AbortSignal) => request<SystemInfo>('/system/info', { signal }),
     },
@@ -142,6 +177,31 @@ export function createApiClient(options: ApiClientOptions) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+/** A half-open period `[from, to)` as ISO 8601 instants. */
+export interface PeriodQuery {
+  from?: string;
+  to?: string;
+}
+
+export interface GlucoseListQuery extends PeriodQuery {
+  context?: MeasurementContext;
+  source?: MeasurementSource;
+  page?: number;
+  pageSize?: number;
+}
+
+/** Builds `?a=1&b=2` from the defined values, in a stable order. */
+export function toQuery(params: object): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      search.set(key, String(value));
+    }
+  }
+  const text = search.toString();
+  return text ? `?${text}` : '';
+}
 
 async function readProblem(response: Response): Promise<ProblemDetails | undefined> {
   const contentType = response.headers.get('Content-Type') ?? '';

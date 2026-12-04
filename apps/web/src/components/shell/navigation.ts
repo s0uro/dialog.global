@@ -27,7 +27,7 @@ export interface NavItem {
  */
 export const primaryNav: NavItem[] = [
   { id: 'overview', to: '/app', icon: LayoutDashboard, availability: 'available' },
-  { id: 'glucose', to: '/app/glucose', icon: Droplet, availability: 'phase3' },
+  { id: 'glucose', to: '/app/glucose', icon: Droplet, availability: 'available' },
   { id: 'nutrition', to: '/app/nutrition', icon: Apple, availability: 'phase4' },
   { id: 'medication', to: '/app/medication', icon: Pill, availability: 'phase4' },
   { id: 'activity', to: '/app/activity', icon: Activity, availability: 'phase4' },
