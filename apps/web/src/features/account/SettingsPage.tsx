@@ -4,7 +4,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { Alert, Button, Card, Checkbox, PasswordField } from '../../components/ui/index.ts';
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  PageHeader,
+  PasswordField,
+} from '../../components/ui/index.ts';
 import { api } from '../../lib/api.ts';
 import { applyServerFieldErrors, authErrorMessage } from '../auth/errors.ts';
 import { handleSessionError, useCurrentUser, useLeaveSession } from '../auth/session.ts';
@@ -174,9 +181,6 @@ export function SettingsPage() {
   const { t } = useTranslation(['account', 'common']);
   const location = useLocation();
   useEffect(() => {
-    document.title = `${t('settings.title')} · ${t('common:appName')}`;
-  }, [t]);
-  useEffect(() => {
     if (location.hash) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
@@ -184,7 +188,7 @@ export function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold text-navy">{t('settings.title')}</h1>
+      <PageHeader title={t('settings.title')} />
       <ProfileSection />
       <MfaSection />
       <ChangePasswordSection />

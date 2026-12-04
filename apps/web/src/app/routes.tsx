@@ -1,7 +1,6 @@
 import type { RouteObject } from 'react-router';
+import { AppShell, type ShellHandle } from '../components/shell/AppShell.tsx';
 import { AccountDeletedPage } from '../features/account/AccountDeletedPage.tsx';
-import { AppLayout } from '../features/account/AppLayout.tsx';
-import { HomePage } from '../features/account/HomePage.tsx';
 import { SettingsPage } from '../features/account/SettingsPage.tsx';
 import { ConfirmEmailPage } from '../features/auth/ConfirmEmailPage.tsx';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage.tsx';
@@ -10,8 +9,13 @@ import { RegisterPage } from '../features/auth/RegisterPage.tsx';
 import { RedirectIfSignedIn, RequireAuth } from '../features/auth/RequireAuth.tsx';
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage.tsx';
 import { LandingPage } from '../features/landing/LandingPage.tsx';
+import { ModulePage } from '../features/modules/ModulePage.tsx';
+import { OverviewPage } from '../features/overview/OverviewPage.tsx';
+import { moduleNav } from '../components/shell/navigation.ts';
 import { PublicLayout } from '../layouts/PublicLayout.tsx';
 import { NotFoundPage } from '../pages/NotFoundPage.tsx';
+
+const handle = (titleKey: string): ShellHandle => ({ titleKey });
 
 export const routes: RouteObject[] = [
   {
@@ -38,10 +42,16 @@ export const routes: RouteObject[] = [
     element: <RequireAuth />,
     children: [
       {
-        element: <AppLayout />,
+        element: <AppShell />,
         children: [
-          { index: true, element: <HomePage /> },
-          { path: 'settings', element: <SettingsPage /> },
+          { index: true, element: <OverviewPage />, handle: handle('nav.overview') },
+          ...moduleNav.map((item) => ({
+            path: item.id,
+            element: <ModulePage module={item.id} />,
+            handle: handle(`nav.${item.id}`),
+          })),
+          { path: 'settings', element: <SettingsPage />, handle: handle('nav.settings') },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],

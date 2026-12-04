@@ -21,9 +21,7 @@ describe('protected routes', () => {
     });
     const { router } = renderRoute('/app/settings');
 
-    expect(
-      await screen.findByRole('heading', { name: 'Sign in to GlucoTrack' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sign in to DIALOG' })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?returnTo=%2Fapp%2Fsettings');
 
     const user = userEvent.setup();
@@ -85,7 +83,9 @@ describe('sign in', () => {
     await user.clear(code);
     await user.type(code, '123456');
     await user.click(screen.getByRole('button', { name: 'Verify' }));
-    expect(await screen.findByRole('heading', { name: 'Welcome, Maria' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Good to see you, Maria' }),
+    ).toBeInTheDocument();
     expect(calls.at(-2)?.body).toMatchObject({
       email: 'maria@example.test',
       twoFactorCode: '123456',
@@ -211,7 +211,7 @@ describe('account settings', () => {
         json(200, {
           sharedKey: 'jbsw y3dp ehpk 3pxp',
           authenticatorUri:
-            'otpauth://totp/GlucoTrack:maria%40example.test?secret=JBSWY3DPEHPK3PXP&issuer=GlucoTrack&digits=6',
+            'otpauth://totp/DIALOG:maria%40example.test?secret=JBSWY3DPEHPK3PXP&issuer=DIALOG&digits=6',
         }),
       'POST /users/me/mfa/enable': () => {
         enabled = true;
