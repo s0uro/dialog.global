@@ -12,6 +12,10 @@ service was tested.
 | Integration                | 44/44                                   | 52/52 (+6 hardening, +2 cross-user)       |
 | JS (web, mobile, packages) | 228 (1 flaky timeout, passes on re-run) | 229/229 incl. web build and mobile bundle |
 
+Account and background-email work (2026-12-04, branch `claude/glucotrack-foundation-setup-oto6bc`):
+architecture 6/6, unit 118/118 (+19 profile rules and password rule), integration 68/68
+(+15 `AccountProfileTests`, +1 background delivery). The api-client package has 16 tests.
+
 ## Security regression tests
 
 | Control                                                                                                                            | Test                                                                                                                                 |

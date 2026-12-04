@@ -19,7 +19,11 @@ Data class: **H** = health data, **P** = personal, **S** = authentication secret
 | POST           | auth/logout-everywhere                     | user                    | self                  | –    | auth             | –                       |
 | POST           | auth/forgot-password                       | anonymous               | n/a                   | P    | auth             | –                       |
 | POST           | auth/reset-password                        | anonymous               | token bound to user   | S    | auth             | –                       |
+| POST           | auth/guardian-consent                      | anonymous (guardian)    | token bound to user   | P    | auth             | AccountProfileTests     |
+| POST           | auth/resend-guardian-consent               | anonymous               | n/a (always 202)      | P    | auth             | AccountProfileTests     |
+| GET            | auth/username-available                    | anonymous               | n/a                   | –    | auth             | AccountProfileTests     |
 | GET            | users/me                                   | user                    | self                  | P    | global           | implicit                |
+| PUT            | users/me/profile                           | user                    | self                  | P    | global           | AccountProfileTests     |
 | PUT            | users/me/password                          | user + current password | self                  | S    | global ⚠ SEC-004 | implicit                |
 | GET            | users/me/mfa                               | user                    | self                  | S    | global           | implicit                |
 | POST           | users/me/mfa/authenticator                 | user                    | self                  | S    | global           | implicit                |

@@ -4,8 +4,25 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+
+- Accounts: unique username (sign in with email or username), first and last name, optional
+  phone (E.164), date of birth. `GET auth/username-available` and `PUT users/me/profile`.
+- Parental consent: below 15 (`Registration:GuardianConsentBelowAge`) the account stays locked
+  until a guardian approves by email (`POST auth/guardian-consent`).
+- Stronger passwords: common passwords, very simple ones and ones containing the user's own name,
+  username or email are rejected.
+- `Registration:RequireProfile` makes username, names and date of birth mandatory (off until the
+  web form collects them).
+- Security docs: GDPR technical readiness, incident response, readiness for real users,
+  dependency update review; Neon backup/restore runbook.
+
 ### Security
 
+- Account emails are sent in the background, so response times no longer reveal whether an
+  email is registered (SEC-003). Emails are unique at database level.
+- Dependabot: 3-day cooldown; major .NET, base-image and React/Expo updates are ignored (planned
+  upgrades instead).
 - Security audit with threat model, authorization matrix and vulnerability register (`docs/security/`).
 - Auth endpoints share an address-independent rate budget, so forged `X-Forwarded-For` values no
   longer bypass the limit. At most 3 confirmation/reset emails per address per hour.
