@@ -182,3 +182,45 @@ describe('glucose endpoints', () => {
     expect(fetch.mock.calls[0]?.[1]?.method).toBe('PUT');
   });
 });
+
+describe('dashboard, meals, health profile and consent endpoints', () => {
+  function setup() {
+    const fetch = vi.fn().mockImplementation(() => Promise.resolve(jsonResponse(200, {})));
+    return { fetch, client: createApiClient({ baseUrl: '', fetch }) };
+  }
+  const call = (fetch: ReturnType<typeof vi.fn>, index = 0) =>
+    [fetch.mock.calls[index]?.[0], (fetch.mock.calls[index]?.[1] as RequestInit).method];
+
+  it('uses the expected paths and methods', async () => {
+    const { fetch, client } = setup();
+    const meal = { eatenAt: '2026-12-04T08:00:00Z', type: 'breakfast' as const, items: [] };
+
+    await client.dashboard.get();
+    await client.meals.list({ page: 2 });
+    await client.meals.create(meal);
+    await client.meals.update('a/b', meal);
+    await client.meals.delete('id1');
+    await client.meals.dailyTotals('2026-12-04');
+    await client.meals.dailyTotals();
+    await client.healthProfile.get();
+    await client.healthProfile.update({ usesInsulin: false, usesGlucoseMonitor: true });
+    await client.consents.list();
+    await client.consents.history();
+    await client.consents.record({ type: 'productEmails', granted: true, version: '1' });
+
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => call(fetch, i))).toEqual([
+      ['/api/v1/dashboard', 'GET'],
+      ['/api/v1/meals?page=2', 'GET'],
+      ['/api/v1/meals', 'POST'],
+      ['/api/v1/meals/a%2Fb', 'PUT'],
+      ['/api/v1/meals/id1', 'DELETE'],
+      ['/api/v1/meals/daily-totals?date=2026-12-04', 'GET'],
+      ['/api/v1/meals/daily-totals', 'GET'],
+      ['/api/v1/users/me/health-profile', 'GET'],
+      ['/api/v1/users/me/health-profile', 'PUT'],
+      ['/api/v1/users/me/consents', 'GET'],
+      ['/api/v1/users/me/consents/history', 'GET'],
+      ['/api/v1/users/me/consents', 'POST'],
+    ]);
+  });
+});

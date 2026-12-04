@@ -1,8 +1,16 @@
 import type {
   AccessTokenResponse,
   AuthenticatorSetup,
+  Consent,
   CurrentUser,
   DailyGlucoseSummary,
+  DailyNutrition,
+  Dashboard,
+  HealthProfile,
+  Meal,
+  RecordConsentInput,
+  SaveMealInput,
+  UpdateHealthProfileInput,
   GlucoseReading,
   GlucoseStatistics,
   MeasurementContext,
@@ -123,6 +131,37 @@ export function createApiClient(options: ApiClientOptions) {
           signal,
         }),
     },
+    dashboard: {
+      get: (signal?: AbortSignal) => request<Dashboard>('/dashboard', { signal }),
+    },
+    meals: {
+      list: (query: MealListQuery = {}, signal?: AbortSignal) =>
+        request<Paged<Meal>>(`/meals${toQuery(query)}`, { signal }),
+      get: (id: string, signal?: AbortSignal) =>
+        request<Meal>(`/meals/${encodeURIComponent(id)}`, { signal }),
+      create: (input: SaveMealInput) => request<Meal>('/meals', { method: 'POST', body: input }),
+      update: (id: string, input: SaveMealInput) =>
+        request<Meal>(`/meals/${encodeURIComponent(id)}`, { method: 'PUT', body: input }),
+      delete: (id: string) =>
+        request<void>(`/meals/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      /** `date` is a local date (YYYY-MM-DD) in the user's time zone; defaults to today. */
+      dailyTotals: (date?: string, signal?: AbortSignal) =>
+        request<DailyNutrition>(`/meals/daily-totals${toQuery({ date })}`, { signal }),
+    },
+    healthProfile: {
+      get: (signal?: AbortSignal) =>
+        request<HealthProfile>('/users/me/health-profile', { signal }),
+      update: (input: UpdateHealthProfileInput) =>
+        request<HealthProfile>('/users/me/health-profile', { method: 'PUT', body: input }),
+    },
+    consents: {
+      /** The current state of each consent type. */
+      list: (signal?: AbortSignal) => request<Consent[]>('/users/me/consents', { signal }),
+      history: (signal?: AbortSignal) =>
+        request<Consent[]>('/users/me/consents/history', { signal }),
+      record: (input: RecordConsentInput) =>
+        request<Consent>('/users/me/consents', { method: 'POST', body: input }),
+    },
     system: {
       getInfo: (signal?: AbortSignal) => request<SystemInfo>('/system/info', { signal }),
     },
@@ -187,6 +226,11 @@ export interface PeriodQuery {
 export interface GlucoseListQuery extends PeriodQuery {
   context?: MeasurementContext;
   source?: MeasurementSource;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface MealListQuery extends PeriodQuery {
   page?: number;
   pageSize?: number;
 }
