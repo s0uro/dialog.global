@@ -1,32 +1,56 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { theme } from '../theme/theme';
+
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: Variant;
   disabled?: boolean;
+  /** Shows a spinner and blocks repeat presses while an action runs. */
+  loading?: boolean;
   selected?: boolean;
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled, selected }: ButtonProps) {
-  const primary = variant === 'primary';
+const variants: Record<Variant, { background: string; border?: string; text: string }> = {
+  primary: { background: theme.colors.navy, text: theme.colors.onPrimary },
+  secondary: {
+    background: theme.colors.surface,
+    border: theme.colors.borderStrong,
+    text: theme.colors.navy,
+  },
+  danger: { background: theme.colors.critical, text: theme.colors.onPrimary },
+  ghost: { background: 'transparent', text: theme.colors.clinicalBlueText },
+};
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled,
+  loading = false,
+  selected,
+}: ButtonProps) {
+  const style = variants[variant];
+  const inactive = !!disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled, selected: selected ?? undefined }}
-      disabled={disabled}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: inactive, busy: loading, selected: selected ?? undefined }}
+      disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        primary ? styles.primary : styles.secondary,
+        { backgroundColor: style.background },
+        style.border ? { borderWidth: 1, borderColor: style.border } : null,
         pressed && { opacity: 0.85 },
-        disabled && { opacity: 0.6 },
+        inactive && { opacity: 0.6 },
       ]}
     >
-      <Text style={[styles.label, { color: primary ? theme.colors.onPrimary : theme.colors.navy }]}>
-        {label}
-      </Text>
+      {loading ? <ActivityIndicator color={style.text} accessibilityElementsHidden /> : null}
+      <Text style={[styles.label, { color: style.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -37,14 +61,10 @@ const styles = StyleSheet.create({
     minWidth: theme.minTargetSize,
     borderRadius: theme.radii.md,
     paddingHorizontal: theme.spacing[4],
+    flexDirection: 'row',
+    gap: theme.spacing[2],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: theme.colors.navy },
-  secondary: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderStrong,
-  },
-  label: { fontSize: theme.fontSize.base, fontWeight: '600' },
+  label: { ...theme.text.label, fontSize: theme.fontSize.base, fontWeight: '600' },
 });

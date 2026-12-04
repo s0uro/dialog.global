@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { theme } from '../../src/theme/theme';
@@ -23,7 +24,9 @@ export default function TabLayout() {
         tabBarInactiveTintColor: theme.colors.textMuted,
         headerStyle: { backgroundColor: theme.colors.surface },
         headerTitleStyle: { color: theme.colors.navy, fontWeight: '600' },
-        tabBarLabelStyle: { fontSize: 12 },
+        tabBarLabelStyle: { ...theme.text.caption },
+        tabBarStyle: { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border },
+        sceneStyle: { backgroundColor: theme.colors.background },
       }}
     >
       {tabs.map((tab) => (
@@ -32,12 +35,30 @@ export default function TabLayout() {
           name={tab.name}
           options={{
             title: t(tab.titleKey),
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={tab.icon} color={String(color)} size={size} />
-            ),
+            tabBarIcon: ({ color, size }) =>
+              tab.name === 'add' ? (
+                // The primary action is emphasised with a filled navy circle.
+                <View style={styles.addIcon}>
+                  <Ionicons name="add" color={theme.colors.onPrimary} size={26} />
+                </View>
+              ) : (
+                <Ionicons name={tab.icon} color={String(color)} size={size} />
+              ),
           }}
         />
       ))}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  addIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginTop: -6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.colors.navy,
+  },
+});

@@ -1,3 +1,5 @@
-import { ComingSoon } from '../../src/components/ComingSoon';
+import { PlannedModule } from '../../src/features/modules/PlannedModule';
 
-export default ComingSoon;
+export default function NutritionScreen() {
+  return <PlannedModule module="nutrition" />;
+}
