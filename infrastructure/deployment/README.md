@@ -29,7 +29,7 @@ The API itself connects only as `glucotrack_app`, which cannot change the schema
 | GitHub → Actions secrets | `DATABASE_OWNER_URL` | Neon connection URI of the owner role (`postgresql://…?sslmode=require`) |
 | GitHub → Actions secrets | `APP_DB_PASSWORD` | a long random password for `glucotrack_app` |
 | GitHub → Actions secrets | `RENDER_DEPLOY_HOOK_URL` | Render → service → Settings → Deploy Hook |
-| GitHub → Actions variables | `API_HEALTH_URL` | `https://<service>.onrender.com/health/live` |
+| GitHub → Actions variables | `API_HEALTH_URL` | `https://dialog-api-g2yn.onrender.com/health/live` |
 | Render → Environment | `ConnectionStrings__GlucoTrack` | `Host=<neon host>;Database=neondb;Username=glucotrack_app;Password=<APP_DB_PASSWORD>;SSL Mode=Require` |
 | Render → Environment | `Email__FromAddress` | the sender verified in Brevo |
 | Render → Environment | `Email__Smtp__Username`, `Email__Smtp__Password` | Brevo → SMTP & API → SMTP login and key |
