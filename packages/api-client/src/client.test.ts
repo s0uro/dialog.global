@@ -160,9 +160,9 @@ describe('auth endpoints', () => {
 
 describe('glucose endpoints', () => {
   it('builds list queries from defined values only', async () => {
-    const fetch = vi.fn().mockResolvedValue(
-      jsonResponse(200, { items: [], page: 1, pageSize: 20, totalCount: 0 }),
-    );
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(jsonResponse(200, { items: [], page: 1, pageSize: 20, totalCount: 0 }));
     const client = createApiClient({ baseUrl: '', fetch });
 
     await client.glucose.list({ from: '2026-12-01T00:00:00.000Z', context: 'fasting', page: 2 });
