@@ -1,0 +1,32 @@
+name: Scope
+
+# Frontend pull requests (branch "frontend", worked on with ChatGPT) may change only the web app
+# and shared frontend packages. Backend, infrastructure, CI and deployment files are reviewed on
+# the backend branch, so two people never change the same files at the same time.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-scope:
+    name: Frontend scope
+    if: github.head_ref == 'frontend'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only web and shared frontend files may change
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          outside=$(git diff --name-only "$BASE...$HEAD" | grep -Ev '^(apps/web/|apps/mobile/|packages/(i18n|design-tokens|validation)/|docs/screenshots/)' || true)
+          if [ -n "$outside" ]; then
+            echo "These files belong to the backend branch:"
+            echo "$outside"
+            exit 1
+          fi
