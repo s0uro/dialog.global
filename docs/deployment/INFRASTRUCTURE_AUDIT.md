@@ -33,7 +33,7 @@ name, cookie names and the migrations history, which would sign everyone out and
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth (anonymous, stricter rate limit) | `POST auth/register`, `confirm-email`, `resend-confirmation`, `login`, `refresh`, `logout`, `logout-everywhere`, `forgot-password`, `reset-password`     |
 | Account                               | `GET users/me`, `PUT users/me/password`, MFA (`GET mfa`, `POST mfa/authenticator`, `mfa/enable`, `mfa/disable`, `mfa/recovery-codes`), `DELETE users/me` |
-| Profile                               | `GET/PUT profile/health-profile`, `GET/PUT profile/preferences`, `GET profile/consents`, `GET consents/history`, `POST consents`                         |
+| Profile                               | `GET/PUT users/me/health-profile`, `GET/PUT users/me/preferences`, `GET users/me/consents`, `GET users/me/consents/history`, `POST users/me/consents`    |
 | Glucose                               | `GET/POST glucose-readings`, `GET/PUT/DELETE glucose-readings/{id}`, `GET statistics`, `GET daily-summary`                                               |
 | Nutrition                             | `GET/POST meals`, `GET/PUT/DELETE meals/{id}`, `GET meals/daily-totals`                                                                                  |
 | Dashboard                             | `GET dashboard`                                                                                                                                          |
