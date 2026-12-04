@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NetworkError } from '@glucotrack/api-client';
@@ -107,6 +107,25 @@ describe('homepage', () => {
     );
     expect(hidden).toHaveLength(0);
   });
+});
+
+describe('hero entry demo', () => {
+  it('acts out an example manual entry and updates the dashboard', async () => {
+    renderRoute('/');
+    const replay = screen.getByRole('button', { name: 'Replay the example entry' });
+    const hero = replay.closest('figure')!;
+    // Before: the latest example reading is the 17:00 CGM value.
+    expect(within(hero).getByText('126')).toBeInTheDocument();
+    // After saving the example entry of 112 mg/dL at 18:48 the values update.
+    await waitFor(() => expect(within(hero).queryByText('126')).not.toBeInTheDocument(), {
+      timeout: 6000,
+    });
+    expect(within(hero).getAllByText('112').length).toBeGreaterThan(0);
+    expect(within(hero).getByText(/18:48 · Manual/)).toBeInTheDocument();
+    expect(
+      within(hero).getByText('Example of a manual entry, with invented values — not real data.'),
+    ).toBeInTheDocument();
+  }, 10000);
 });
 
 describe('legal placeholders', () => {

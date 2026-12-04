@@ -10,7 +10,17 @@ import {
 } from 'lucide-react';
 import { colors } from '@glucotrack/design-tokens';
 import { useTranslation } from 'react-i18next';
-import { GlucoseChart } from './GlucoseChart.tsx';
+import { cn } from '../../../lib/cn.ts';
+import { EntryChart } from './EntryChart.tsx';
+import { EntryPanel } from './EntryPanel.tsx';
+import {
+  exampleStats,
+  formatHour,
+  isInRange,
+  readingsAfterEntry,
+  readingsBeforeEntry,
+} from './exampleData.ts';
+import { finalEntryState, type EntryDemoState } from './useEntryDemo.ts';
 
 /** Small ring for time in range (example value). */
 function Ring({ value }: { value: number }) {
@@ -66,8 +76,43 @@ const sidebarIcons = [LayoutGrid, Droplet, Utensils, Pill, Activity, FileText];
  * ProductShowcase, which hides it from assistive technology and labels it "Example data".
  * Narrow screens get a simplified composition rather than a shrunken desktop.
  */
-export function DashboardMockup({ variant = 'full' }: { variant?: 'full' | 'compact' }) {
+/** A value that briefly highlights when the example entry changes it. */
+function Changed({
+  on,
+  children,
+  className,
+}: {
+  on: boolean;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        'rounded-md transition-[background-color,box-shadow] duration-700',
+        on ? 'bg-info-surface shadow-[0_0_0_4px_var(--color-info-surface)]' : 'bg-transparent',
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function DashboardMockup({
+  variant = 'full',
+  entry = finalEntryState,
+}: {
+  variant?: 'full' | 'compact';
+  /** State of the example manual entry; static (already saved) unless the hero animates it. */
+  entry?: EntryDemoState;
+}) {
   const { t } = useTranslation('landing');
+  const saved = entry.phase === 'saved';
+  const readings = saved ? readingsAfterEntry : readingsBeforeEntry;
+  const latest = readings.at(-1)!;
+  const stats = exampleStats(readings);
+  const flash = entry.justSaved;
   return (
     <div className="flex bg-background/40 text-left">
       <div className="hidden w-14 shrink-0 flex-col items-center gap-3 border-r border-border bg-surface py-4 md:flex">
@@ -91,38 +136,54 @@ export function DashboardMockup({ variant = 'full' }: { variant?: 'full' | 'comp
         </div>
 
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
-          <div className="rounded-xl border border-border bg-surface p-4 lg:col-span-2">
+          <div className="relative rounded-xl border border-border bg-surface p-4 lg:col-span-2">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <p className="text-caption text-text-secondary">{t('mockup.latest')}</p>
                 <p className="numeric text-metric text-navy">
-                  112 <span className="text-body-sm font-semibold text-text-secondary">mg/dL</span>
+                  <Changed on={flash} className="px-1 -mx-1">
+                    {latest.value}
+                  </Changed>{' '}
+                  <span className="text-body-sm font-semibold text-text-secondary">mg/dL</span>
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-success-surface px-2.5 py-1 text-caption text-teal-text">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption',
+                  isInRange(latest.value)
+                    ? 'bg-success-surface text-teal-text'
+                    : 'bg-warning-surface text-warning-text',
+                )}
+              >
                 <CircleCheck size={14} />
-                {t('mockup.inRange')} · 18:48 · {t('mockup.manual')}
+                {t('mockup.inRange')} · {formatHour(latest.hour)} ·{' '}
+                {t(latest.source === 'manual' ? 'mockup.manual' : 'mockup.cgm')}
               </span>
             </div>
-            <GlucoseChart compact className="mt-3 h-24 w-full sm:h-32" />
+            <EntryChart saved={saved} highlight={flash} />
             <p className="mt-1 text-caption text-text-secondary">{t('mockup.target')}</p>
+            <EntryPanel entry={entry} />
           </div>
 
           <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-surface p-4 lg:grid-cols-1 lg:content-center">
             <div className="col-span-3 hidden items-center gap-3 lg:flex">
-              <Ring value={86} />
+              <Ring value={stats.timeInRange} />
               <div>
-                <p className="numeric text-metric-sm text-navy">86%</p>
+                <p className="numeric text-metric-sm text-navy">
+                  <Changed on={flash}>{stats.timeInRange}%</Changed>
+                </p>
                 <p className="text-caption text-text-secondary">{t('mockup.timeInRange')}</p>
               </div>
             </div>
             {[
-              [t('mockup.timeInRange'), '86%', 'lg:hidden'],
-              [t('mockup.average'), '130', ''],
-              [t('mockup.readings'), '12', ''],
+              [t('mockup.timeInRange'), `${stats.timeInRange}%`, 'lg:hidden'],
+              [t('mockup.average'), String(stats.average), ''],
+              [t('mockup.readings'), String(stats.count), ''],
             ].map(([label, value, cls]) => (
               <div key={label} className={cls}>
-                <p className="numeric text-h2 text-navy">{value}</p>
+                <p className="numeric text-h2 text-navy">
+                  <Changed on={flash}>{value}</Changed>
+                </p>
                 <p className="text-caption leading-tight text-text-secondary">{label}</p>
               </div>
             ))}

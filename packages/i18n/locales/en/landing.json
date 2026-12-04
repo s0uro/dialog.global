@@ -27,7 +27,8 @@
   },
   "example": {
     "badge": "Example data",
-    "caption": "Illustration with example values — not real data."
+    "caption": "Illustration with example values — not real data.",
+    "entryCaption": "Example of a manual entry, with invented values — not real data."
   },
   "mockup": {
     "today": "Today",
@@ -70,7 +71,11 @@
     "home": "Home",
     "glucose": "Glucose",
     "add": "Add",
-    "profile": "Profile"
+    "profile": "Profile",
+    "newReading": "New reading",
+    "save": "Save",
+    "saved": "Reading saved",
+    "replay": "Replay the example entry"
   },
   "intro": {
     "eyebrow": "One platform",

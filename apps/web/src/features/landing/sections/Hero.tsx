@@ -1,8 +1,9 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { DashboardMockup } from '../mockups/DashboardMockup.tsx';
+import { useEntryDemo } from '../mockups/useEntryDemo.ts';
 import { useParallax } from '../motion/useParallax.ts';
 import { ProductShowcase } from '../ProductShowcase.tsx';
 
@@ -17,6 +18,7 @@ export function Hero() {
   const { t } = useTranslation('landing');
   const glow = useParallax<HTMLDivElement>(-0.12);
   const visual = useParallax<HTMLDivElement>(0.04);
+  const { ref: demoRef, state: demoState, replay, playing } = useEntryDemo();
 
   return (
     <section aria-labelledby="hero-heading" className="relative overflow-x-clip">
@@ -90,12 +92,23 @@ export function Hero() {
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[38%] bg-surface" />
       <figure className="relative mx-auto mt-14 max-w-6xl px-3 sm:mt-20 sm:px-8">
         <div ref={visual} className="hero-visual" style={delay(500)}>
-          <ProductShowcase>
-            <DashboardMockup />
-          </ProductShowcase>
+          <div ref={demoRef}>
+            <ProductShowcase>
+              <DashboardMockup entry={demoState} />
+            </ProductShowcase>
+          </div>
         </div>
-        <figcaption className="mt-4 text-center text-caption text-text-secondary">
-          {t('example.caption')}
+        <figcaption className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-caption text-text-secondary">
+          <span>{t('example.entryCaption')}</span>
+          <button
+            type="button"
+            onClick={replay}
+            disabled={playing}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-semibold text-clinical-blue-text transition-opacity hover:underline disabled:opacity-50 motion-reduce:hidden"
+          >
+            <RotateCcw aria-hidden="true" size={14} />
+            {t('mockup.replay')}
+          </button>
         </figcaption>
       </figure>
     </section>

@@ -33,7 +33,10 @@ describe('application routes', () => {
     expect(screen.getAllByText('Example data').length).toBeGreaterThanOrEqual(5);
     expect(
       screen.getAllByText('Illustration with example values — not real data.').length,
-    ).toBeGreaterThanOrEqual(5);
+    ).toBeGreaterThanOrEqual(4);
+    expect(
+      screen.getByText('Example of a manual entry, with invented values — not real data.'),
+    ).toBeInTheDocument();
   });
 
   it('switches language to Greek, updates <html lang> and remembers the choice', async () => {

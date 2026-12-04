@@ -17,7 +17,13 @@ export function MobileNavigation({ actions }: { actions: PublicAction[] }) {
   const button = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
-  useEffect(() => setOpen(false), [location.pathname, location.hash]);
+  // Close when the route or hash changes (adjusting state during render, not in an effect).
+  const route = location.pathname + location.hash;
+  const [lastRoute, setLastRoute] = useState(route);
+  if (route !== lastRoute) {
+    setLastRoute(route);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;

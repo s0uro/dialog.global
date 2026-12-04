@@ -53,3 +53,20 @@ export const formatHour = (hour: number) => {
 };
 
 export const isInRange = (value: number) => value >= TARGET.low && value <= TARGET.high;
+
+/** The moment shown on the hero dashboard: before and after an example manual entry at 18:48. */
+export const entryReading: ExampleReading = exampleDay.find((r) => r.hour === 18.8)!;
+export const readingsBeforeEntry = exampleDay.filter((r) => r.hour < entryReading.hour);
+export const readingsAfterEntry = [...readingsBeforeEntry, entryReading];
+
+/** Simple statistics over example readings (rounded the way the app will show them). */
+export function exampleStats(readings: ExampleReading[]) {
+  const total = readings.reduce((sum, r) => sum + r.value, 0);
+  return {
+    count: readings.length,
+    average: Math.round(total / readings.length),
+    timeInRange: Math.round(
+      (readings.filter((r) => isInRange(r.value)).length / readings.length) * 100,
+    ),
+  };
+}

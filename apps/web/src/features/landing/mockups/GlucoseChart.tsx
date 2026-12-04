@@ -8,7 +8,7 @@ const MIN = 40;
 const MAX = 240;
 
 /** Smooth curve through the points (Catmull-Rom converted to cubic Béziers). */
-function smoothPath(points: [number, number][]) {
+export function smoothPath(points: [number, number][]) {
   if (points.length < 2) return '';
   let d = `M${points[0]![0]},${points[0]![1]}`;
   for (let i = 0; i < points.length - 1; i++) {
