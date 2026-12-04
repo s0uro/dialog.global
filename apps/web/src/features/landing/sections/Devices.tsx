@@ -11,7 +11,11 @@ export function Devices() {
   const { t } = useTranslation('landing');
   const phone = useScrollProgress<HTMLDivElement>({ start: 1.05, end: 0.45 });
   return (
-    <section aria-labelledby="devices-heading" className="overflow-x-clip py-24 sm:py-32">
+    <section
+      id="devices"
+      aria-labelledby="devices-heading"
+      className="overflow-x-clip py-16 sm:py-24 lg:py-28"
+    >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
           id="devices-heading"

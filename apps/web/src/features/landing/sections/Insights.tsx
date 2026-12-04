@@ -10,8 +10,9 @@ export function Insights() {
   const can = t('insights.can', { returnObjects: true }) as string[];
   return (
     <section
+      id="insights"
       aria-labelledby="insights-heading"
-      className="relative overflow-hidden bg-navy py-24 text-white sm:py-32"
+      className="relative overflow-hidden bg-navy py-16 text-white sm:py-24 lg:py-28"
     >
       <div
         aria-hidden="true"

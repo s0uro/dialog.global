@@ -5,7 +5,7 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher.tsx';
 import { cn } from '../../lib/cn.ts';
 import { MobileNavigation } from './MobileNavigation.tsx';
 import { navSections, type PublicAction } from './navigation.ts';
-import { SectionLink } from './SectionLink.tsx';
+import { SectionMenus } from './SectionMenus.tsx';
 
 /**
  * Minimal public navigation. On the homepage it is transparent, with white text, over the navy hero and becomes a
@@ -25,6 +25,34 @@ export function PublicHeader({ actions }: { actions: PublicAction[] }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    if (pathname !== '/') return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const current = navSections
+        .filter(({ section }) => {
+          const node = document.getElementById(section);
+          return node && node.getBoundingClientRect().top <= Math.max(90, window.innerHeight * 0.3);
+        })
+        .pop();
+      setActive(current?.section ?? '');
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [pathname]);
+  const currentSection = pathname === '/' ? active : '';
 
   const transparent = pathname === '/' && atTop;
 
@@ -52,27 +80,11 @@ export function PublicHeader({ actions }: { actions: PublicAction[] }) {
           </Link>
 
           <nav aria-label={t('nav.label')} className="hidden lg:block">
-            <ul className="flex items-center gap-1">
-              {navSections.map(({ section, labelKey }) => (
-                <li key={section}>
-                  <SectionLink
-                    section={section}
-                    className={cn(
-                      'relative inline-flex min-h-11 items-center px-4 text-label transition-colors duration-300 after:absolute after:inset-x-4 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100',
-                      transparent
-                        ? 'text-white/80 after:bg-white hover:text-white'
-                        : 'text-text after:bg-navy hover:text-navy',
-                    )}
-                  >
-                    {t(labelKey)}
-                  </SectionLink>
-                </li>
-              ))}
-            </ul>
+            <SectionMenus currentSection={currentSection} dark={transparent} />
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden lg:block">
+            <div className={transparent ? 'text-white' : 'text-navy'}>
               <LanguageSwitcher />
             </div>
             {actions.map((action) => (
@@ -93,7 +105,11 @@ export function PublicHeader({ actions }: { actions: PublicAction[] }) {
                 {action.label}
               </Link>
             ))}
-            <MobileNavigation actions={actions} onDark={transparent} />
+            <MobileNavigation
+              currentSection={currentSection}
+              actions={actions}
+              onDark={transparent}
+            />
           </div>
         </div>
       </header>
