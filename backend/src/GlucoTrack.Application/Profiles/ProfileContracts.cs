@@ -48,8 +48,9 @@ public sealed class UpdatePreferencesRequestValidator : AbstractValidator<Update
     public UpdatePreferencesRequestValidator()
     {
         RuleFor(r => r.GlucoseUnit).IsInEnum();
-        RuleFor(r => r.TargetLow).GreaterThan(0);
-        RuleFor(r => r.TargetHigh).GreaterThan(r => r.TargetLow);
+        // Upper bound only guards the unit conversion against overflow; the domain checks the range.
+        RuleFor(r => r.TargetLow).GreaterThan(0).LessThanOrEqualTo(GlucoseConcentration.MaximumMgPerDl);
+        RuleFor(r => r.TargetHigh).GreaterThan(r => r.TargetLow).LessThanOrEqualTo(GlucoseConcentration.MaximumMgPerDl);
         RuleFor(r => r.TimeZone).NotEmpty().MaximumLength(HealthProfile.MaximumTimeZoneLength)
             .Must(UserTime.IsKnown).WithMessage("Time zone must be an IANA identifier such as Europe/Athens.");
     }

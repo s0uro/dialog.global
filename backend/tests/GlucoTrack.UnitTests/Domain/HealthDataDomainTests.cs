@@ -100,4 +100,30 @@ public sealed class HealthDataDomainTests
         Assert.Throws<DomainException>(() => MealItem.Create("Bread", null, -1, null, null, null));
         Assert.Throws<DomainException>(() => MealItem.Create("Bread", null, 6000, null, null, null));
     }
+
+    [Theory]
+    [InlineData(3.0, 16.7)] // the limits as stated in mmol/L (16.7 mmol/L = 300.86 mg/dL)
+    [InlineData(8.9, 10.0)] // 160-180 mg/dL read back in mmol/L (width 19.82 mg/dL after rounding)
+    public void Preferences_accept_mmol_targets_at_the_displayed_limits(decimal low, decimal high)
+    {
+        var profile = HealthProfile.CreateDefault(User, Now);
+        static decimal ToMg(decimal mmol) => Math.Round(mmol * GlucoseConcentration.MgPerDlPerMmolPerL, 2, MidpointRounding.AwayFromZero);
+
+        profile.UpdatePreferences(GlucoseUnit.MmolPerL, ToMg(low), ToMg(high), "UTC", Now);
+
+        Assert.Equal(ToMg(high), profile.TargetHighMgPerDl);
+    }
+
+    [Theory]
+    [InlineData(GlucoseUnit.MmolPerL, 52.25, 180)] // 2.9 mmol/L
+    [InlineData(GlucoseUnit.MmolPerL, 70, 302.66)] // 16.8 mmol/L
+    [InlineData(GlucoseUnit.MmolPerL, 160.34, 178.36)] // 8.9-9.9 mmol/L
+    [InlineData(GlucoseUnit.MgPerDl, 70, 300.5)]
+    [InlineData(GlucoseUnit.MgPerDl, 53.9, 180)]
+    public void Preferences_reject_targets_beyond_the_limits(GlucoseUnit unit, decimal lowMgPerDl, decimal highMgPerDl)
+    {
+        var profile = HealthProfile.CreateDefault(User, Now);
+        var ex = Assert.Throws<DomainException>(() => profile.UpdatePreferences(unit, lowMgPerDl, highMgPerDl, "UTC", Now));
+        Assert.Equal("profile.target_range_invalid", ex.Code);
+    }
 }

@@ -252,6 +252,12 @@ public sealed partial class HealthDataApiTests(PostgresFixture postgres) : IDisp
         Assert.Equal(1, changed.GetProperty("items").GetArrayLength());
         Assert.True(IsNullOrMissing(changed, "totalProteinGrams"));
 
+        // The owned items were replaced in the database, not only in the response.
+        var reloaded = await Json(await client.GetAsync(U($"/api/v1/meals/{id}")));
+        Assert.Equal(1, reloaded.GetProperty("items").GetArrayLength());
+        Assert.Equal("Salad", reloaded.GetProperty("items")[0].GetProperty("name").GetString());
+        Assert.Equal(8m, reloaded.GetProperty("totalCarbohydratesGrams").GetDecimal());
+
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(U("/api/v1/meals"), new { eatenAt = at, type = "lunch", items = Array.Empty<object>() })).StatusCode);
 
         var totals = await Json(await client.GetAsync(U("/api/v1/meals/daily-totals")));
@@ -289,6 +295,56 @@ public sealed partial class HealthDataApiTests(PostgresFixture postgres) : IDisp
         Assert.False(await db.HealthProfiles.AnyAsync(p => p.UserId == userId));
         Assert.False(await db.ConsentRecords.AnyAsync(c => c.UserId == userId));
         Assert.False(await db.Meals.AnyAsync(m => m.UserId == userId));
+    }
+
+    [Fact]
+    public async Task Malformed_or_out_of_range_inputs_are_rejected_with_400_not_500()
+    {
+        var (client, _) = await SignedInUserAsync();
+        using var _c = client;
+        var at = DateTimeOffset.UtcNow.AddMinutes(-5);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(U("/api/v1/meals"), new { eatenAt = at, type = "lunch", items = new object?[] { null } })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(U("/api/v1/meals"), new { eatenAt = at, type = "lunch", items = new[] { new { name = "Rice", carbohydratesGrams = 12.345m } } })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(U("/api/v1/meals/daily-totals?date=9999-12-31"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(U($"/api/v1/glucose-readings?page={int.MaxValue}"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(U($"/api/v1/meals?page={int.MaxValue}&pageSize=100"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(U("/api/v1/glucose-readings/statistics?to=0001-01-02T00:00:00Z"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mmolPerL", targetLow = 4m, targetHigh = decimal.MaxValue, timeZone = "UTC" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync(U($"/api/v1/glucose-readings/{Guid.NewGuid()}"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_reading_dated_slightly_ahead_of_the_server_clock_is_counted()
+    {
+        var (client, _) = await SignedInUserAsync();
+        using var _c = client;
+
+        // Accepted by the domain (client clock skew), so it must also show up in "now"-ending periods.
+        await CreateReading(client, 140m, "mgPerDl", DateTimeOffset.UtcNow.AddMinutes(3));
+
+        var stats = await Json(await client.GetAsync(U("/api/v1/glucose-readings/statistics")));
+        Assert.Equal(1, stats.GetProperty("readingCount").GetInt32());
+        var summary = await Json(await client.GetAsync(U("/api/v1/glucose-readings/daily-summary")));
+        Assert.Equal(1, summary.GetProperty("days").GetArrayLength());
+        var dashboard = await Json(await client.GetAsync(U("/api/v1/dashboard")));
+        Assert.Equal(1, dashboard.GetProperty("last14DaysStatistics").GetProperty("readingCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task Mmol_preferences_at_the_stated_limits_can_be_saved_and_read_back()
+    {
+        var (client, _) = await SignedInUserAsync();
+        using var _c = client;
+
+        // 300 mg/dL is shown as 16.7 mmol/L; saving the displayed values again must work.
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mgPerDl", targetLow = 160, targetHigh = 300, timeZone = "UTC" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mmolPerL", targetLow = 8.9m, targetHigh = 16.7m, timeZone = "UTC" })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mmolPerL", targetLow = 3.0m, targetHigh = 16.7m, timeZone = "UTC" })).StatusCode);
+        var body = await Json(await client.GetAsync(U("/api/v1/users/me/preferences")));
+        Assert.Equal(3.0m, body.GetProperty("targetLow").GetDecimal());
+        Assert.Equal(16.7m, body.GetProperty("targetHigh").GetDecimal());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.PutAsJsonAsync(U("/api/v1/users/me/preferences"), new { glucoseUnit = "mmolPerL", targetLow = 3.0m, targetHigh = 16.8m, timeZone = "UTC" })).StatusCode);
     }
 
     [GeneratedRegex(@"https://app\.example\.test/\S+")]

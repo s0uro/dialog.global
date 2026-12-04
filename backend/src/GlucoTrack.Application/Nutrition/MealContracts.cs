@@ -47,11 +47,12 @@ public sealed class MealItemDtoValidator : AbstractValidator<MealItemDto>
     public MealItemDtoValidator()
     {
         RuleFor(i => i.Name).NotEmpty().MaximumLength(MealItem.MaximumNameLength);
-        RuleFor(i => i.AmountGrams).InclusiveBetween(0, MealItem.MaximumGrams);
-        RuleFor(i => i.CarbohydratesGrams).InclusiveBetween(0, MealItem.MaximumGrams);
-        RuleFor(i => i.ProteinGrams).InclusiveBetween(0, MealItem.MaximumGrams);
-        RuleFor(i => i.FatGrams).InclusiveBetween(0, MealItem.MaximumGrams);
-        RuleFor(i => i.EnergyKcal).InclusiveBetween(0, MealItem.MaximumEnergyKcal);
+        // Stored as numeric(8,2): more decimals would be silently rounded by the database.
+        RuleFor(i => i.AmountGrams).InclusiveBetween(0, MealItem.MaximumGrams).PrecisionScale(8, 2, ignoreTrailingZeros: true);
+        RuleFor(i => i.CarbohydratesGrams).InclusiveBetween(0, MealItem.MaximumGrams).PrecisionScale(8, 2, ignoreTrailingZeros: true);
+        RuleFor(i => i.ProteinGrams).InclusiveBetween(0, MealItem.MaximumGrams).PrecisionScale(8, 2, ignoreTrailingZeros: true);
+        RuleFor(i => i.FatGrams).InclusiveBetween(0, MealItem.MaximumGrams).PrecisionScale(8, 2, ignoreTrailingZeros: true);
+        RuleFor(i => i.EnergyKcal).InclusiveBetween(0, MealItem.MaximumEnergyKcal).PrecisionScale(8, 2, ignoreTrailingZeros: true);
     }
 }
 
@@ -64,7 +65,7 @@ public sealed class SaveMealRequestValidator : AbstractValidator<SaveMealRequest
         RuleFor(r => r.Note).MaximumLength(Meal.MaximumNoteLength);
         RuleFor(r => r.Items).NotNull().Must(i => i is { Count: >= 1 and <= Meal.MaximumItems })
             .WithMessage("A meal needs between 1 and 50 foods.");
-        RuleForEach(r => r.Items).SetValidator(new MealItemDtoValidator());
+        RuleForEach(r => r.Items).NotNull().SetValidator(new MealItemDtoValidator());
     }
 }
 
@@ -74,5 +75,13 @@ public sealed class MealListRequestValidator : AbstractValidator<MealListRequest
     {
         RuleFor(r => r.To).GreaterThan(r => r.From).When(r => r.From.HasValue && r.To.HasValue);
         this.PageRules(r => r.Page, r => r.PageSize);
+    }
+}
+
+public sealed class DailyNutritionRequestValidator : AbstractValidator<DailyNutritionRequest>
+{
+    public DailyNutritionRequestValidator()
+    {
+        RuleFor(r => r.Date).InclusiveBetween(UserTime.EarliestDate, UserTime.LatestDate);
     }
 }

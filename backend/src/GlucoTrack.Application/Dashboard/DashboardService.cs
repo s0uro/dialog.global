@@ -27,10 +27,14 @@ public sealed class DashboardService(ProfileService profiles, GlucoseService glu
         var now = time.GetUtcNow();
         var today = UserTime.LocalDate(now, zone);
         var startOfToday = UserTime.StartOfDayUtc(today, zone);
+        var startOfTomorrow = UserTime.StartOfDayUtc(today.AddDays(1), zone);
 
+        // Readings may be dated slightly ahead of the server clock (accepted by the domain for
+        // client clock skew); include them so a reading just logged is counted.
+        var end = now + GlucoseReading.FutureTolerance;
         var latest = await glucose.GetLatestAsync(profile, cancellationToken).ConfigureAwait(false);
-        var todayStats = await glucose.StatisticsAsync(profile, startOfToday, now, cancellationToken).ConfigureAwait(false);
-        var recentStats = await glucose.StatisticsAsync(profile, now - GlucoseService.DefaultPeriod, now, cancellationToken).ConfigureAwait(false);
+        var todayStats = await glucose.StatisticsAsync(profile, startOfToday, end < startOfTomorrow ? end : startOfTomorrow, cancellationToken).ConfigureAwait(false);
+        var recentStats = await glucose.StatisticsAsync(profile, now - GlucoseService.DefaultPeriod, end, cancellationToken).ConfigureAwait(false);
         var nutrition = await meals.GetDailyTotalsAsync(new DailyNutritionRequest(today), cancellationToken).ConfigureAwait(false);
 
         return new DashboardResponse(

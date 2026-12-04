@@ -131,7 +131,9 @@ public sealed class GlucoseService(
 
     private (DateTimeOffset From, DateTimeOffset To) ResolvePeriod(GlucosePeriodRequest request)
     {
-        var to = request.To?.ToUniversalTime() ?? time.GetUtcNow();
+        // By default the period ends "now", including readings dated slightly ahead of the server
+        // clock, which the domain accepts (client clock skew); otherwise a new reading is missing.
+        var to = request.To?.ToUniversalTime() ?? time.GetUtcNow() + GlucoseReading.FutureTolerance;
         var from = request.From?.ToUniversalTime() ?? to - DefaultPeriod;
         if (to <= from || to - from > MaximumPeriod)
         {

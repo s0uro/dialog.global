@@ -27,6 +27,13 @@ public sealed class HealthProfile : Entity, IUserOwned, IAuditable
 
     public const int MaximumTimeZoneLength = 64;
 
+    /// <summary>
+    /// Half of the 0.1 mmol/L step in which mmol/L targets are entered, in mg/dL. Targets entered in
+    /// mmol/L are checked against the limits with this tolerance, so that the limits as shown in
+    /// mmol/L (3.0–16.7) and a range read back in mmol/L can be saved.
+    /// </summary>
+    private const decimal MmolPerLInputToleranceMgPerDl = 0.05m * GlucoseConcentration.MgPerDlPerMmolPerL;
+
     private HealthProfile(Guid userId, DateTimeOffset nowUtc)
     {
         UserId = userId;
@@ -122,8 +129,9 @@ public sealed class HealthProfile : Entity, IUserOwned, IAuditable
             throw new DomainException("glucose.unit_invalid", "The glucose unit is not supported.");
         }
 
-        if (targetLowMgPerDl < MinimumTargetLowMgPerDl || targetHighMgPerDl > MaximumTargetHighMgPerDl
-            || targetHighMgPerDl - targetLowMgPerDl < MinimumTargetWidthMgPerDl)
+        var tolerance = unit == GlucoseUnit.MmolPerL ? MmolPerLInputToleranceMgPerDl : 0m;
+        if (targetLowMgPerDl < MinimumTargetLowMgPerDl - tolerance || targetHighMgPerDl > MaximumTargetHighMgPerDl + tolerance
+            || targetHighMgPerDl - targetLowMgPerDl < MinimumTargetWidthMgPerDl - (2 * tolerance))
         {
             throw new DomainException(
                 "profile.target_range_invalid",

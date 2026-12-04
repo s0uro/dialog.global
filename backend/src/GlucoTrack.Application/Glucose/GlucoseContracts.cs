@@ -102,6 +102,9 @@ public sealed class GlucosePeriodRequestValidator : AbstractValidator<GlucosePer
 {
     public GlucosePeriodRequestValidator()
     {
+        // Bounds keep the period arithmetic (e.g. to - 14 days) away from DateTimeOffset.MinValue.
+        RuleFor(r => r.From).InclusiveBetween(UserTime.EarliestInstant, UserTime.LatestInstant);
+        RuleFor(r => r.To).InclusiveBetween(UserTime.EarliestInstant, UserTime.LatestInstant);
         RuleFor(r => r.To).GreaterThan(r => r.From).When(r => r.From.HasValue && r.To.HasValue);
         RuleFor(r => r)
             .Must(r => r.From is null || r.To is null || r.To.Value - r.From.Value <= GlucoseService.MaximumPeriod)

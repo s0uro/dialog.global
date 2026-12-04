@@ -56,6 +56,10 @@ public sealed class MealsController(MealService meals) : ApiControllerBase
     /// <summary>Nutrient totals for one day in the user's time zone (default: today).</summary>
     [HttpGet("daily-totals")]
     [ProducesResponseType<DailyNutritionResponse>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<DailyNutritionResponse>> DailyTotals([FromQuery] DailyNutritionRequest request, CancellationToken cancellationToken) =>
-        Ok(await meals.GetDailyTotalsAsync(request, cancellationToken));
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<DailyNutritionResponse>> DailyTotals([FromQuery] DailyNutritionRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(request, cancellationToken);
+        return Ok(await meals.GetDailyTotalsAsync(request, cancellationToken));
+    }
 }
