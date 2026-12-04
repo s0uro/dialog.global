@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ScrollReveal } from '../motion/ScrollReveal.tsx';
+import { ScrubText } from '../motion/ScrubText.tsx';
 import { useInView } from '../motion/useInView.ts';
 
 type Status = 'inDevelopment' | 'planned';
@@ -31,25 +32,22 @@ export function ProductIntro() {
     <section
       id="product"
       aria-labelledby="product-heading"
-      className="scroll-mt-20 bg-surface py-24 sm:py-32"
+      className="scroll-mt-20 bg-surface pt-16 pb-24 sm:pt-24 sm:pb-32"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <ScrollReveal className="lg:col-span-7">
-            <p className="text-label tracking-wide text-teal-text uppercase">
-              {t('intro.eyebrow')}
-            </p>
-            <h2
-              id="product-heading"
-              className="mt-4 text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-navy"
-            >
-              {t('intro.title')}
-            </h2>
-          </ScrollReveal>
-          <ScrollReveal delay={150} className="lg:col-span-5 lg:pt-12">
-            <p className="text-lg leading-relaxed text-text-secondary">{t('intro.body')}</p>
-          </ScrollReveal>
-        </div>
+        <ScrollReveal>
+          <p className="text-label tracking-wide text-teal-text uppercase">{t('intro.eyebrow')}</p>
+        </ScrollReveal>
+        <ScrubText
+          as="h2"
+          id="product-heading"
+          text={t('intro.title')}
+          className="mt-5 max-w-5xl text-[clamp(2.4rem,6.4vw,5.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-navy"
+        />
+        <ScrubText
+          text={t('intro.body')}
+          className="mt-10 max-w-4xl text-[clamp(1.25rem,2.4vw,1.875rem)] leading-snug font-medium tracking-[-0.01em] text-navy"
+        />
 
         {/* One connected timeline instead of a grid of cards. */}
         <div ref={lineRef} data-visible={lineVisible || undefined} className="relative mt-20">

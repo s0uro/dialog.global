@@ -4,12 +4,12 @@ import { SectionHeading } from '../FeatureStory.tsx';
 import { DashboardMockup } from '../mockups/DashboardMockup.tsx';
 import { PhoneMockup } from '../mockups/PhoneMockup.tsx';
 import { ScrollReveal } from '../motion/ScrollReveal.tsx';
-import { useParallax } from '../motion/useParallax.ts';
+import { useScrollProgress } from '../motion/useScrollProgress.ts';
 import { ProductShowcase } from '../ProductShowcase.tsx';
 
 export function Devices() {
   const { t } = useTranslation('landing');
-  const phone = useParallax<HTMLDivElement>(0.1);
+  const phone = useScrollProgress<HTMLDivElement>({ start: 1.05, end: 0.45 });
   return (
     <section aria-labelledby="devices-heading" className="overflow-x-clip py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -29,11 +29,11 @@ export function Devices() {
             </ProductShowcase>
           </ScrollReveal>
           <ScrollReveal
-            variant="up"
-            delay={250}
+            variant="fade"
+            delay={150}
             className="relative z-10 -mt-24 flex justify-center sm:-mt-32 md:absolute md:right-0 md:-bottom-16 md:mt-0 lg:-bottom-20"
           >
-            <div ref={phone} aria-hidden="true">
+            <div ref={phone} aria-hidden="true" className="scroll-slide">
               <PhoneMockup />
             </div>
           </ScrollReveal>

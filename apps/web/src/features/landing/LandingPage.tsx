@@ -8,10 +8,11 @@ import { GlucoseStory } from './sections/GlucoseStory.tsx';
 import { Hero } from './sections/Hero.tsx';
 import { Insights } from './sections/Insights.tsx';
 import { ProductIntro } from './sections/ProductIntro.tsx';
+import { Ribbon } from './sections/Ribbon.tsx';
 
 /**
- * Public homepage: one continuous story, alternating backgrounds (page → white → page → white
- * → navy → page → white → page) instead of a stack of card grids.
+ * Public homepage: one continuous story: a navy hero, a scrolling ribbon, then alternating
+ * backgrounds (white → page → white → navy → page → white) and a navy closing panel instead of a stack of card grids.
  */
 export function LandingPage() {
   const { hash } = useLocation();
@@ -24,6 +25,7 @@ export function LandingPage() {
   return (
     <>
       <Hero />
+      <Ribbon />
       <ProductIntro />
       <GlucoseStory />
       <DailyManagement />

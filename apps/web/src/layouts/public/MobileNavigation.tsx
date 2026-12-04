@@ -1,5 +1,6 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { cn } from '../../lib/cn.ts';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher.tsx';
@@ -10,7 +11,14 @@ import { SectionLink } from './SectionLink.tsx';
  * Disclosure menu for screens below 1024 px: a button with aria-expanded controls a panel
  * under the header. Escape closes it and returns focus to the button; following a link closes it.
  */
-export function MobileNavigation({ actions }: { actions: PublicAction[] }) {
+export function MobileNavigation({
+  actions,
+  onDark = false,
+}: {
+  actions: PublicAction[];
+  /** The header is transparent over the navy hero: use a light button. */
+  onDark?: boolean;
+}) {
   const { t } = useTranslation('landing');
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -47,7 +55,10 @@ export function MobileNavigation({ actions }: { actions: PublicAction[] }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex size-11 items-center justify-center rounded-full text-navy transition-colors hover:bg-navy-subtle"
+        className={cn(
+          'inline-flex size-11 items-center justify-center rounded-full transition-colors',
+          onDark ? 'text-white hover:bg-white/10' : 'text-navy hover:bg-navy-subtle',
+        )}
       >
         {open ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
         <span className="sr-only">{t(open ? 'nav.closeMenu' : 'nav.openMenu')}</span>
