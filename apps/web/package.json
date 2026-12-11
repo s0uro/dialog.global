@@ -13,21 +13,21 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.1",
     "@glucotrack/api-client": "workspace:*",
     "@glucotrack/design-tokens": "workspace:*",
     "@glucotrack/i18n": "workspace:*",
     "@glucotrack/shared-types": "workspace:*",
     "@glucotrack/validation": "workspace:*",
-    "@hookform/resolvers": "^7.0.10",
+    "@hookform/resolvers": "^7.0.12",
     "@tanstack/react-query": "catalog:",
     "i18next": "catalog:",
     "i18next-browser-languagedetector": "^8.3.1",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.89.0",
     "qrcode": "^1.5.4",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-hook-form": "^7.92.0",
+    "react-hook-form": "^7.93.0",
     "react-i18next": "catalog:",
     "react-router": "^7.18.7",
     "zod": "catalog:"
@@ -51,7 +51,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "catalog:"
   }
 }
