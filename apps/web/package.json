@@ -13,21 +13,21 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.2",
     "@glucotrack/api-client": "workspace:*",
     "@glucotrack/design-tokens": "workspace:*",
     "@glucotrack/i18n": "workspace:*",
     "@glucotrack/shared-types": "workspace:*",
     "@glucotrack/validation": "workspace:*",
-    "@hookform/resolvers": "^7.0.10",
+    "@hookform/resolvers": "^7.0.20",
     "@tanstack/react-query": "catalog:",
     "i18next": "catalog:",
     "i18next-browser-languagedetector": "^8.3.1",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.92.0",
     "qrcode": "^1.5.4",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-hook-form": "^7.92.0",
+    "react-hook-form": "^7.93.0",
     "react-i18next": "catalog:",
     "react-router": "^7.18.7",
     "zod": "catalog:"
@@ -37,7 +37,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.14",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.10.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "catalog:",
@@ -47,11 +47,11 @@
     "eslint": "catalog:",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "vitest": "catalog:"
   }
 }
